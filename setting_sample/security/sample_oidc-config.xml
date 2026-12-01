@@ -30,6 +30,8 @@
             <property name="postLogoutUri" value="http://localhost:8080/Legacy/account/login.do" />
         </bean>
 
+        <!-- OIDC Request Parameter Storage -->
+        <bean id="OIDCRequestParameterStorage" class="io.github.sbeholder32167.oidctemplate.client.session.storage.impl.LocalMemoryAuthParameterStorage" />
         <!-- OIDC Keycloak Provider -->
         <bean id="OIDCProvider" class="io.github.sbeholder32167.oidctemplate.client.provider.impl.KeycloakProvider">
             <constructor-arg index="0" ref="OIDCConfig" />
@@ -39,8 +41,6 @@
             <property name="defaultRefreshTokenDurationSec" value="1800" />
         </bean>
 
-        <!-- OIDC Request Parameter Storage -->
-        <bean id="OIDCRequestParameterStorage" class="io.github.sbeholder32167.oidctemplate.client.session.storage.impl.LocalMemoryAuthParameterStorage" />
         <!-- OIDC Session Duplicate Policy -->
         <bean id="OIDCSessionDuplicatePolicy" class="io.github.sbeholder32167.oidctemplate.client.session.duplicatepolicy.impl.MaxDenySessionDuplicatePolicy">
             <property name="maxSessionCnt" value="1" />
@@ -73,15 +73,14 @@
         </bean>
 
         <!-- Restful Strategy for Restful Object -->
-
+        <!--
         <bean id="allAllowRestStrategy" class="io.github.sbeholder32167.oidctemplate.rest.strategy.AllAllowStrategy" />
-        <!-- <bean id="normalRestStrategy" class="io.github.sbeholder32167.oidctemplate.rest.strategy.NormalStrategy" /> -->
+        -->
+        <bean id="normalRestStrategy" class="io.github.sbeholder32167.oidctemplate.rest.strategy.NormalStrategy" />
         <!-- Rest Object -->
         <bean id="restfulUtil" class="io.github.sbeholder32167.oidctemplate.rest.RestfulUtil">
-            <!-- use in Development only. -->
-            <constructor-arg index="0" ref="allAllowRestStrategy" />
-            <!-- use Staging, Production. -->
-            <!-- <constructor-arg index="0" ref="normalRestStrategy" /> -->
+            <!--  <constructor-arg index="0" ref="allAllowRestStrategy" /> -->
+            <constructor-arg index="0" ref="normalRestStrategy" />
         </bean>
 
         <!-- OIDC Login/Logout Adapters : CUSTOMIZING AREA -->

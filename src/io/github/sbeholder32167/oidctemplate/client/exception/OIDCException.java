@@ -18,13 +18,14 @@ package io.github.sbeholder32167.oidctemplate.client.exception;
  * <p>OIDC Template Code 전반적인 예외 처리 Class.<br>
  * 각 발생 위치를 Category로 관리한다.<br>
  * 2026-10-10 Step 삭제. Category로 변경. v1.0.1<br/>
+ * 2026-10-10 RuntimeException으로 변경. v1.0.2<br/>
  * </p>
  *
  * @author sbeholder6684
- * @version 1.0.1
+ * @version 1.0.2
  * @since 2026-05-22
  */
-public class OIDCException extends Exception{
+public class OIDCException extends RuntimeException{
     private final OIDCException.Category category;
     public OIDCException(Category category, final String msg){
         super(msg);

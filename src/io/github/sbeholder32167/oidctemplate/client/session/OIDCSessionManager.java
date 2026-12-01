@@ -12,7 +12,7 @@
  */
 package io.github.sbeholder32167.oidctemplate.client.session;
 
-import io.github.sbeholder32167.oidctemplate.adapter.ClientLegacySessionAdapter;
+import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLegacySessionAdapter;
 import io.github.sbeholder32167.oidctemplate.client.exception.*;
 import io.github.sbeholder32167.oidctemplate.client.provider.OIDCProvider;
 import io.github.sbeholder32167.oidctemplate.client.session.refresh.OIDCAutoTokenChecker;

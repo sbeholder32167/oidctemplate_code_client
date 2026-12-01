@@ -12,7 +12,7 @@
  */
 package io.github.sbeholder32167.oidctemplate.client.security;
 
-import io.github.sbeholder32167.oidctemplate.adapter.ClientAuthConvertAdapter;
+import io.github.sbeholder32167.oidctemplate.client.adapter.ClientAuthConvertAdapter;
 import io.github.sbeholder32167.oidctemplate.client.exception.*;
 import io.github.sbeholder32167.oidctemplate.client.OIDCDataTransferObject;
 import io.github.sbeholder32167.oidctemplate.client.OIDCTokenTransferObject;

@@ -16,7 +16,7 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.exceptions.JWTDecodeException;
 import com.auth0.jwt.interfaces.Claim;
 import io.github.sbeholder32167.oidctemplate.OIDCConstants;
-import io.github.sbeholder32167.oidctemplate.adapter.ClientLogoutAdapter;
+import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLogoutAdapter;
 import io.github.sbeholder32167.oidctemplate.client.exception.*;
 import io.github.sbeholder32167.oidctemplate.client.config.OIDCConfig;
 import io.github.sbeholder32167.oidctemplate.client.OIDCTokenTransferObject;
@@ -26,6 +26,8 @@ import io.github.sbeholder32167.oidctemplate.rest.RestfulUtil;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSession;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionManager;
 import org.springframework.http.*;
+import org.springframework.util.Base64Utils;
+import org.springframework.web.context.request.RequestContextHolder;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
@@ -35,7 +37,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
-import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -57,9 +58,10 @@ public class OIDCUtil {
     public static String generateState(final int length) {
         byte[] randomBytes = new byte[length];
         secureRandom.nextBytes(randomBytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
-        //-- Under JDK 1.8
-        //return Base64Utils.encodeToUrlSafeString(randomBytes).replaceAll("=+$", "");
+        //-- After JDK 1.7
+        //return Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
+        //-- Before JDK 1.8
+        return Base64Utils.encodeToUrlSafeString(randomBytes).replaceAll("=+$", "");
     }
     /**
      * URI 패스를 기반으로 완전한 URL 주소를 빌드
@@ -93,9 +95,10 @@ public class OIDCUtil {
     public static String generateCodeVerifier() {
         byte[] codeVerifier = new byte[32]; // 32바이트의 난수 생성
         secureRandom.nextBytes(codeVerifier);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(codeVerifier);
-        //-- Under JDK 1.8
-        //return Base64Utils.encodeToUrlSafeString(codeVerifier).replaceAll("=+$", "");
+        //-- After JDK 1.7
+        //return Base64.getUrlEncoder().withoutPadding().encodeToString(codeVerifier);
+        //-- Before JDK 1.8
+        return Base64Utils.encodeToUrlSafeString(codeVerifier).replaceAll("=+$", "");
     }
 
     /**
@@ -107,9 +110,10 @@ public class OIDCUtil {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hash = digest.digest(codeVerifier.getBytes(StandardCharsets.UTF_8));
-            return Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
-            //-- Under JDK 1.8
-            //return Base64Utils.encodeToUrlSafeString(hash).replaceAll("=+$", "");
+            //-- After JDK 1.7
+            //return Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
+            //-- Before JDK 1.8
+            return Base64Utils.encodeToUrlSafeString(hash).replaceAll("=+$", "");
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256", e);
         }
@@ -424,5 +428,31 @@ public class OIDCUtil {
             LogUtil.error("failed(queryAPIbyMap):" + resCode.value(), OIDCUtil.class.getName());
             return null;
         }
+    }
+
+    /**
+     * find Token helper method.
+     * @param oidcSessionManager OIDC Session manager bean.
+     * @param sessionId WAS Session ID. Cookie Value. Nullable.
+     * @return OIDCTokens
+     * @throws OIDCSessionException No session or No Tokens.
+     */
+    public static OIDCTokens findTokens(OIDCSessionManager oidcSessionManager, final String sessionId) throws OIDCSessionException{
+        String sessionIdStr;
+        if (sessionId == null || sessionId.isEmpty()){
+            sessionIdStr = RequestContextHolder.currentRequestAttributes().getSessionId();
+        }else{
+            sessionIdStr = sessionId;
+        }
+        OIDCSession oidcSession = oidcSessionManager.getSessionBySessionID(sessionIdStr);
+        if (oidcSession == null){
+            throw new OIDCSessionException(OIDCSessionException.Cause.NULL, "Null session.");
+        }
+        //-- preparing Access token.
+        OIDCTokens tokens = oidcSession.getTokens();
+        if (tokens == null){
+            throw new OIDCSessionException(OIDCSessionException.Cause.NULL_TOKEN, "Null tokens.");
+        }
+        return tokens;
     }
 }

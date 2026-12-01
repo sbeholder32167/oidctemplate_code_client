@@ -12,10 +12,10 @@
  */
 package io.github.sbeholder32167.oidctemplate.client.nonsecurity;
 
-import io.github.sbeholder32167.oidctemplate.adapter.ClientAuthConvertAdapter;
-import io.github.sbeholder32167.oidctemplate.adapter.ClientLegacySessionAdapter;
+import io.github.sbeholder32167.oidctemplate.client.adapter.ClientAuthConvertAdapter;
+import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLegacySessionAdapter;
 import io.github.sbeholder32167.oidctemplate.client.exception.*;
-import io.github.sbeholder32167.oidctemplate.adapter.ClientOIDCExceptionAdapter;
+import io.github.sbeholder32167.oidctemplate.client.adapter.ClientOIDCExceptionAdapter;
 import io.github.sbeholder32167.oidctemplate.client.OIDCDataTransferObject;
 import io.github.sbeholder32167.oidctemplate.client.OIDCTokenTransferObject;
 import io.github.sbeholder32167.oidctemplate.client.provider.OIDCProvider;

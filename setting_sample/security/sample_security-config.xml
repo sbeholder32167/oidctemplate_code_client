@@ -76,9 +76,9 @@
        <beans:bean id="legacyAuthenticationProvider" class="com.example.legacy.security.LegacyAuthenticationProvider" />
 
        <!-- Required: Avoid CSRF protection for Inbound BackChannel Logout endpoint. -->
-       <bean id="idpLogoutMatcher" class="org.springframework.security.web.util.matcher.AntPathRequestMatcher">
-           <constructor-arg value="/account/logout.do" /> <!-- Customize Setting -->
-       </bean>
+       <beans:bean id="idpLogoutMatcher" class="org.springframework.security.web.util.matcher.AntPathRequestMatcher">
+           <beans:constructor-arg value="/account/logout.do" /> <!-- Customize Setting -->
+       </beans:bean>
        <authentication-manager alias="authenticationManager">
            <authentication-provider ref="legacyAuthenticationProvider" />
            <!-- Required: OIDC Authentication Provider -->

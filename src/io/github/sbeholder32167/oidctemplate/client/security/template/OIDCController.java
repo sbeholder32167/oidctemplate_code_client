@@ -13,8 +13,8 @@
 package io.github.sbeholder32167.oidctemplate.client.security.template;
 
 import io.github.sbeholder32167.oidctemplate.OIDCConstants;
-import io.github.sbeholder32167.oidctemplate.adapter.ClientLogoutAdapter;
-import io.github.sbeholder32167.oidctemplate.adapter.ClientAuthConvertAdapter;
+import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLogoutAdapter;
+import io.github.sbeholder32167.oidctemplate.client.adapter.ClientAuthConvertAdapter;
 import io.github.sbeholder32167.oidctemplate.client.exception.*;
 import io.github.sbeholder32167.oidctemplate.client.security.OIDCAuthFailureHandler;
 import io.github.sbeholder32167.oidctemplate.client.security.OIDCAuthSuccessHandler;

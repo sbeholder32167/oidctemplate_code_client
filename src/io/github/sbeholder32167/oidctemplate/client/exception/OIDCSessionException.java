@@ -32,6 +32,8 @@ public class OIDCSessionException extends OIDCException {
     }
     public enum Cause{
         DUPLICATE,
-        TIMEOUT
+        TIMEOUT,
+        NULL,
+        NULL_TOKEN
     }
 }

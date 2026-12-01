@@ -13,7 +13,7 @@
 package io.github.sbeholder32167.oidctemplate.client.security;
 
 import io.github.sbeholder32167.oidctemplate.OIDCConstants;
-import io.github.sbeholder32167.oidctemplate.adapter.ClientLoginAdapter;
+import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLoginAdapter;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSession;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionManager;
 import io.github.sbeholder32167.oidctemplate.util.LogUtil;

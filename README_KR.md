@@ -29,6 +29,11 @@
 
 ---
 
+## 📐 Architecture Diagram (로그인)
+![Architecture Diagram](./OIDC_Template_Code-Client-Architecture-20261129.png)
+
+---
+
 ## 🚀 연동 절차
 1. **소스 복사**: `src` 디렉토리 내의 패키지 파일들(`io.github`)을 귀사 Application 소스 폴더로 복사합니다.
     - 만약 Spring Security가 적용 대상 Application에 존재하지 않는다면, 복사된 파일들 중에서 i.g.s.oidctemplate.client.security 패키지와 i.g.s.oidctemplate.egov 패키지를 삭제하세요. 
@@ -80,13 +85,16 @@
 
 ## 📼 시연 영상
 
-- 본 예제의 OIDC 인증 및 기본 RBAC 시연 영상입니다.
+- 본 예제의 OIDC 인증 및 기본 RBAC 시연 영상
    - https://www.youtube.com/watch?v=9FGOm5OUjVU
-- Keycloak의 인가 기능을 이용한 RBAC 동작을 본 예제로 시연한 영상입니다. (OIDC Template Code - Authz 패키지 필요)
+- Keycloak의 FGA(Fine grained Authorization) 기능을 이용한 RBAC 동작 시연 (OIDC Template Code - Authz 패키지 필요)
    - https://www.youtube.com/watch?v=mgiVfoCt6gc
+- Keycloak의 FGA(Fine grained Authorization) 기능을 이용한 다중 인가 시연
+   - https://www.youtube.com/watch?v=sDxP_-guY3U
 
 ---
 ## 📧 문의
 - **Email**: sbeholder6684@gmail.com (유료 기술 자문(지원) 문의)
   - 'OIDC Template Code - Authz' 패키지는 유료 기술 컨설팅 서비스를 이용하는 경우에만 제공됩니다.
   - 제공 항목 : 세션 분석, Template 적용 가이드, OIDC 연동 트러블슈팅
+- [WebSite](https://sbeholder32167.github.io)

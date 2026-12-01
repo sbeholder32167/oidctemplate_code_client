@@ -12,7 +12,7 @@
  */
 package io.github.sbeholder32167.oidctemplate.client.security;
 
-import io.github.sbeholder32167.oidctemplate.adapter.ClientLoginAdapter;
+import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLoginAdapter;
 import io.github.sbeholder32167.oidctemplate.client.exception.OIDCAuthenticationException;
 import io.github.sbeholder32167.oidctemplate.client.exception.OIDCSessionDuplicateException;
 import io.github.sbeholder32167.oidctemplate.client.exception.OIDCException;

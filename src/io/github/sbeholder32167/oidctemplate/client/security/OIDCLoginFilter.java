@@ -15,7 +15,7 @@ package io.github.sbeholder32167.oidctemplate.client.security;
 import io.github.sbeholder32167.oidctemplate.client.exception.AuthenticationCodeFlowException;
 import io.github.sbeholder32167.oidctemplate.client.exception.NoWasSessionException;
 import io.github.sbeholder32167.oidctemplate.client.OIDCDataTransferObject;
-import io.github.sbeholder32167.oidctemplate.adapter.ClientOIDCExceptionAdapter;
+import io.github.sbeholder32167.oidctemplate.client.adapter.ClientOIDCExceptionAdapter;
 import io.github.sbeholder32167.oidctemplate.client.provider.OIDCProvider;
 import io.github.sbeholder32167.oidctemplate.util.LogUtil;
 import io.github.sbeholder32167.oidctemplate.util.OIDCUtil;
