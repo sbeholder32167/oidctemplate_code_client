@@ -5,6 +5,7 @@ out/
 .kotlin
 .idea/
 oidc_template_code_client.iml
+oidc_template_code-Client.iml
 doc/
 pom.xml
 

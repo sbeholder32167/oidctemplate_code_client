@@ -30,7 +30,20 @@
 ---
 
 ## 📐 Architecture Diagram (로그인)
-![Architecture Diagram](./OIDC_Template_Code-Client-Architecture-20261129.png)
+![Architecture Diagram](./img/OIDC_Template_Code-Client-Architecture-20261129.png)
+
+---
+
+## 📐 Sequence Diagrams
+![login sequence diagram](./img/OIDC_Template_Code-Client-sequence-login.png)
+
+![login success diagram](./img/OIDC_Template_Code-Sequence-Login-success.png)
+
+![login failure diagram](./img/OIDC_Template_Code-Sequence-Login-failure.png)
+
+![outbound logout diagram](./img/OIDC_Template_Code-Logout_sequence_20261207.png)
+
+![inbound logout diagram](./img/OIDC_Template_Code-Logout_sequence_inbound_20261209.png)
 
 ---
 
@@ -94,7 +107,7 @@
 
 ---
 ## 📧 문의
-- **Email**: sbeholder6684@gmail.com (유료 기술 자문(지원) 문의)
-  - 'OIDC Template Code - Authz' 패키지는 유료 기술 컨설팅 서비스를 이용하는 경우에만 제공됩니다.
-  - 제공 항목 : 세션 분석, Template 적용 가이드, OIDC 연동 트러블슈팅
+- **Email**: sbeholder6684@gmail.com (유료 기술 지원(컨설팅) 문의)
+  - 'OIDC Template Code - Authz' 패키지는 유료 기술 지원(컨설팅) 서비스를 이용하는 경우에만 제공됩니다.
+  - 제공 항목 : 환경 분석, 세션 분석 지원, Template 적용 가이드, OIDC 연동 트러블슈팅
 - [WebSite](https://sbeholder32167.github.io)

@@ -30,7 +30,20 @@ To avoid "dependency hell," this code is provided as **Template source code**. Y
 ---
 
 ## 📐 Architecture Diagram (Login)
-![Architecture Diagram](./OIDC_Template_Code-Client-Architecture-20261129.png)
+![Architecture Diagram](./img/OIDC_Template_Code-Client-Architecture-20261129.png)
+
+---
+
+## 📐 Sequence Diagrams
+![login sequence diagram](./img/OIDC_Template_Code-Client-sequence-login.png)
+
+![login success diagram](./img/OIDC_Template_Code-Sequence-Login-success.png)
+
+![login failure diagram](./img/OIDC_Template_Code-Sequence-Login-failure.png)
+
+![outbound logout diagram](./img/OIDC_Template_Code-Logout_sequence_20261207.png)
+
+![inbound logout diagram](./img/OIDC_Template_Code-Logout_sequence_inbound_20261209.png)
 
 ---
 
