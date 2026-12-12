@@ -10,22 +10,22 @@
  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  See the License for the specific language governing permissions and limitations under the License.
  */
-package io.github.sbeholder32167.oidctemplate.client.config.impl;
+package io.github.sbeholder32167.oidctemplate.client.config.provider.impl;
 
-import io.github.sbeholder32167.oidctemplate.client.config.OIDCConfig;
+import io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig;
+import io.github.sbeholder32167.oidctemplate.client.config.provider.OIDCProviderConfig;
 import io.github.sbeholder32167.oidctemplate.client.exception.ConfigException;
 import io.github.sbeholder32167.oidctemplate.rest.RestfulUtil;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
 
 /**
- * Keycloak Config Class.
+ * Naver provider Config Class.
  *
- * <p>Keycloak 인증 관련 Endpoint Config.<br>
+ * <p>Naver Social Login 관련 Endpoint Config.<br>
  * Discovery URL 사용
  * </p>
  *
@@ -33,31 +33,26 @@ import javax.annotation.PostConstruct;
  * @version 1.0.0
  * @since 2026-09-03
  */
-@Component("keycloakConfig")
-public class KeycloakConfig extends OIDCConfig {
+public class NaverProviderConfig extends OIDCProviderConfig {
     private final RestfulUtil restfulUtil;
-    private final String discoveryUrl;
-    public KeycloakConfig(RestfulUtil restfulUtil, final String serverUrl, final String realm){
+    public NaverProviderConfig(OIDCClientConfig oidcClientConfig, final RestfulUtil restfulUtil){
+        super(oidcClientConfig);
         this.restfulUtil = restfulUtil;
-        this.discoveryUrl = serverUrl + "/realms/" + realm + "/.well-known/openid-configuration";
+        //-- Discovery URL에 없으므로 수동으로 추가함.
+        this.revokeEndpoint = "https://nid.naver.com/oauth2.0/revoke";
     }
 
     @PostConstruct
     private void initialize() throws ConfigException {
-        ResponseEntity<OIDCConfig> response = this.restfulUtil.doRestful(this.discoveryUrl, HttpMethod.GET, new HttpHeaders(), null, OIDCConfig.class);
+        final String googleDiscoveryUrl = "https://nid.naver.com/.well-known/openid-configuration";
+        ResponseEntity<OIDCProviderConfig> response = this.restfulUtil.doRestful(googleDiscoveryUrl, HttpMethod.GET, new HttpHeaders(), null, OIDCProviderConfig.class);
         if (response == null || response.getStatusCode().value() != 200){
-            throw new ConfigException("Failed to load keycloak configuration.");
+            throw new ConfigException("Failed to load Naver configuration.");
         }
         this.issuer = response.getBody().getIssuer();
         this.authenticationEndpoint = response.getBody().getAuthenticationEndpoint();
         this.tokenEndpoint = response.getBody().getTokenEndpoint();
         this.jwksUri = response.getBody().getJwksUri();
         this.userinfoEndpoint = response.getBody().getUserinfoEndpoint();
-        this.logoutUri = response.getBody().getLogoutUri();
-    }
-
-    @Override
-    public String getAuthzEndpoint() {
-        return this.tokenEndpoint;
     }
 }

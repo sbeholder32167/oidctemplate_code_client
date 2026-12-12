@@ -13,6 +13,7 @@
 package io.github.sbeholder32167.oidctemplate.client;
 
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLogoutAdapter;
+import io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig;
 import io.github.sbeholder32167.oidctemplate.client.exception.AuthenticationCodeFlowException;
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientOIDCExceptionAdapter;
 import io.github.sbeholder32167.oidctemplate.client.exception.OIDCLogoutException;
@@ -34,36 +35,24 @@ import java.io.IOException;
  * IDP에 동시 로그아웃을 요청하는 Logic과, IDP에서의 로그아웃 명령을 수행하는 Logic이 모두 포함됨.<br>
  * Spring Security 존재 여부에 관련없이 동작.<br></p>
  *
+ * v1.1.0 OIDC Client Config 적용.  2026-12-09
+ *
  * @author sbeholder6684
- * @version 1.0.0
+ * @version 1.1.0
  * @since 2026-07-13
  */
 //-- XML Bean 등록
 public class OIDCLogoutFilter extends OncePerRequestFilter {
+    private final OIDCClientConfig oidcClientConfig;
     private final OIDCProvider oidcProvider;
     private final OIDCSessionManager oidcSessionManager;
     private final ClientLogoutAdapter clientLogoutAdapter;
-    public OIDCLogoutFilter(final OIDCProvider oidcProvider, final OIDCSessionManager oidcSessionManager,
-                            ClientLogoutAdapter clientLogoutAdapter){
+    public OIDCLogoutFilter(final OIDCClientConfig oidcClientConfig, final OIDCProvider oidcProvider,
+                            final OIDCSessionManager oidcSessionManager, final ClientLogoutAdapter clientLogoutAdapter){
+        this.oidcClientConfig = oidcClientConfig;
         this.oidcProvider = oidcProvider;
         this.oidcSessionManager = oidcSessionManager;
         this.clientLogoutAdapter = clientLogoutAdapter;
-    }
-
-    /**
-     * 사용자 수동 Logout Endpoint URI
-     */
-    private String manualLogoutUri = "/manual_logout.do";
-    public void setManualLogoutUri(final String manualLogoutUri){
-        this.manualLogoutUri = manualLogoutUri;
-    }
-
-    /**
-     * IDP Front / Back Channel Logout Endpoint URI
-     */
-    private String idpLogoutUri = "/logout.do";
-    public void setIdpLogoutUri(final String idpLogoutUri){
-        this.idpLogoutUri = idpLogoutUri;
     }
 
     /**
@@ -77,7 +66,7 @@ public class OIDCLogoutFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         final String requestURI = request.getRequestURI();
-        if (requestURI.contains(this.manualLogoutUri)) {
+        if (requestURI.contains(this.oidcClientConfig.getLogoutOutboundUri())) {
             try {
                 this.oidcProvider.doOutboundIDPLogout(request, response, this.oidcSessionManager, this.clientLogoutAdapter);
             } catch (AuthenticationCodeFlowException acfe) {
@@ -88,7 +77,7 @@ public class OIDCLogoutFilter extends OncePerRequestFilter {
                         "Redirect Exception.");
                 this.handleException(ole, request, response);
             }
-        } else if (requestURI.contains(this.idpLogoutUri)) {
+        } else if (requestURI.contains(this.oidcClientConfig.getLogoutInboundUri())) {
             try{
                 this.oidcProvider.doInboundIDPLogout(request, response, this.oidcSessionManager, this.clientLogoutAdapter);
             }catch (AuthenticationCodeFlowException acfe) {

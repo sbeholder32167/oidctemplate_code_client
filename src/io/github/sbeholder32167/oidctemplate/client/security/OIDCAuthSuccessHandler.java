@@ -14,6 +14,7 @@ package io.github.sbeholder32167.oidctemplate.client.security;
 
 import io.github.sbeholder32167.oidctemplate.OIDCConstants;
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLoginAdapter;
+import io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSession;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionManager;
 import io.github.sbeholder32167.oidctemplate.util.LogUtil;
@@ -34,20 +35,19 @@ import java.io.IOException;
  * Bean으로 등록되어 사용된다.<br>
  * 필요시 상속 후 재정의하여 사용할 것.</p>
  *
+ * v1.1.0 Client Config 적용  2026-12-09<br/>
+ *
  * @author sbeholder6684
- * @version 1.0.0
+ * @version 1.1.0
  * @since 2026-06-28
  */
 //-- XML Bean 등록.
 public class OIDCAuthSuccessHandler extends SavedRequestAwareAuthenticationSuccessHandler implements AuthenticationSuccessHandler {
     private final OIDCSessionManager oidcSessionManager;
-    public OIDCAuthSuccessHandler(OIDCSessionManager oidcSessionManager){
+    private final OIDCClientConfig oidcClientConfig;
+    public OIDCAuthSuccessHandler(OIDCClientConfig oidcClientConfig, OIDCSessionManager oidcSessionManager){
+        this.oidcClientConfig = oidcClientConfig;
         this.oidcSessionManager = oidcSessionManager;
-    }
-
-    private String loginSuccessUri = "/";
-    public void setLoginSuccessUri(final String url){
-        this.loginSuccessUri = url;
     }
 
     /**
@@ -79,10 +79,10 @@ public class OIDCAuthSuccessHandler extends SavedRequestAwareAuthenticationSucce
                 this.clientLoginAdapter.doJobPostLogin(request, response, oidcSession.getTokens(), authentication);
             }else{
                 LogUtil.error("OIDC Session is null.", this);
-                response.sendRedirect(request.getContextPath() + this.loginSuccessUri);
+                response.sendRedirect(request.getContextPath() + this.oidcClientConfig.getAuthFailureUri());
             }
         }else{
-            response.sendRedirect(request.getContextPath() + this.loginSuccessUri);
+            response.sendRedirect(request.getContextPath() + this.oidcClientConfig.getAuthSuccessUri());
         }
     }
 }

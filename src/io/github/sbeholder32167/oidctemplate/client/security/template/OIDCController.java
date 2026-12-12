@@ -18,7 +18,7 @@ import io.github.sbeholder32167.oidctemplate.client.adapter.ClientAuthConvertAda
 import io.github.sbeholder32167.oidctemplate.client.exception.*;
 import io.github.sbeholder32167.oidctemplate.client.security.OIDCAuthFailureHandler;
 import io.github.sbeholder32167.oidctemplate.client.security.OIDCAuthSuccessHandler;
-import io.github.sbeholder32167.oidctemplate.client.config.OIDCConfig;
+import io.github.sbeholder32167.oidctemplate.client.config.provider.OIDCProviderConfig;
 import io.github.sbeholder32167.oidctemplate.client.OIDCDataTransferObject;
 import io.github.sbeholder32167.oidctemplate.client.OIDCTokenTransferObject;
 import io.github.sbeholder32167.oidctemplate.client.tokens.OIDCTokens;
@@ -61,8 +61,8 @@ public class OIDCController implements OIDCEndpointsInterface {
     private static final Logger log = LoggerFactory.getLogger(OIDCController.class);
     private static final String REDIRECT_URI = "/oidc_template_s/oidc_code.do";
 
-    @Resource(name="OIDCConfig")
-    private OIDCConfig config;
+    @Resource(name="OIDCProviderConfig")
+    private OIDCProviderConfig oidcProviderConfig;
     @Resource(name="OIDCAuthSuccessHandler")
     private OIDCAuthSuccessHandler successHandler;
     @Autowired
@@ -206,7 +206,7 @@ public class OIDCController implements OIDCEndpointsInterface {
         } catch (AuthenticationCodeFlowException e) {
             log.error(e.getLocalizedMessage());
         }
-        response.sendRedirect(request.getContextPath() + this.config.getPostLogoutUri());
+        response.sendRedirect(request.getContextPath() + this.oidcProviderConfig.getPostLogoutUri());
     }
 
     /**
@@ -222,7 +222,7 @@ public class OIDCController implements OIDCEndpointsInterface {
         } catch (AuthenticationCodeFlowException e) {
             log.error(e.getLocalizedMessage());
         }
-        response.sendRedirect(request.getContextPath() + this.config.getPostLogoutUri());
+        response.sendRedirect(request.getContextPath() + this.oidcProviderConfig.getPostLogoutUri());
     }
 
     /**

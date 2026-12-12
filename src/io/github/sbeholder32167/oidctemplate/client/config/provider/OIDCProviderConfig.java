@@ -10,29 +10,36 @@
  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  See the License for the specific language governing permissions and limitations under the License.
  */
-package io.github.sbeholder32167.oidctemplate.client.config;
+package io.github.sbeholder32167.oidctemplate.client.config.provider;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig;
+
 import java.util.Objects;
 
 /**
- * OIDC Config Class.
+ * OIDC Provider Config Class.
  *
- * <p>OIDC 인증 관련 각종 Parameter 및 URI 정보를 가지는 Value Object Class.<br>
+ * <p>OIDC 인증 관련 Provider에 대한 각종 Parameter 및 URI 정보를 가지는 Value Object Class.<br>
  * </p>
  *
- * v1.1.0 공통화 처리  2026-09-02<br>
+ * v1.1.0 공통화 처리  2026-09-02<br/>
+ * v1.2.0 이름 및 구조 변경. 2026-12-09<br/>
  *
  * @author sbeholder6684
- * @version 1.1.0
+ * @version 1.2.0
  * @since 2026-05-22
  */
-public class OIDCConfig {
+public class OIDCProviderConfig {
+    protected OIDCClientConfig oidcClientConfig;
+    protected OIDCProviderConfig(final OIDCClientConfig oidcClientConfig){
+        this.oidcClientConfig = oidcClientConfig;
+    }
+    //-- to use exchange in Restful Object.
+    public OIDCProviderConfig(){}
     protected String clientId;
     protected String clientSecret;
-    protected String redirectUri;
     protected String scope;
-    protected String postLogoutUri;
     protected String usePkce = "Y";
 
     @JsonProperty(value="issuer", required = true)
@@ -51,7 +58,6 @@ public class OIDCConfig {
     protected String userinfoEndpoint;
 
     protected String authzEndpoint;
-    protected String inboundLogoutUri;
     /**
      * Token 발급 시각 검증을 위한 예외 경계 시간(초).<br/>
      * 이 시간 만큼 현재시각보다 늦게 발급되어도 유효하게 판정한다.<br/>
@@ -83,10 +89,12 @@ public class OIDCConfig {
     }
 
     public String getRedirectUri() {
-        return redirectUri;
-    }
-    public void setRedirectUri(String redirectUri) {
-        this.redirectUri = redirectUri;
+        String baseUrl = this.oidcClientConfig.getBaseUrl();
+        if (baseUrl.endsWith("/")){
+            int newLen = baseUrl.length() - 1;
+            baseUrl = baseUrl.substring(0, newLen);
+        }
+        return baseUrl + this.oidcClientConfig.getRedirectUri();
     }
 
     public boolean isUsePkce(){
@@ -111,10 +119,12 @@ public class OIDCConfig {
     }
 
     public String getPostLogoutUri() {
-        return postLogoutUri;
-    }
-    public void setPostLogoutUri(String postLogoutUri) {
-        this.postLogoutUri = postLogoutUri;
+        String baseUrl = this.oidcClientConfig.getBaseUrl();
+        if (baseUrl.endsWith("/")){
+            int newLen = baseUrl.length() - 1;
+            baseUrl = baseUrl.substring(0, newLen);
+        }
+        return baseUrl + this.oidcClientConfig.getPostLogoutUri();
     }
 
     public String getRevokeEndpoint() {
@@ -131,10 +141,7 @@ public class OIDCConfig {
         this.userinfoEndpoint = userinfoEndpoint;
     }
     public String getInboundLogoutUri() {
-        return inboundLogoutUri;
-    }
-    public void setInboundLogoutUri(String inboundLogoutUri) {
-        this.inboundLogoutUri = inboundLogoutUri;
+        return this.oidcClientConfig.getLogoutInboundUri();
     }
     public int getIatSkewSec() {
         return iatSkewSec;

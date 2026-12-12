@@ -12,7 +12,7 @@
  */
 package io.github.sbeholder32167.oidctemplate.client.provider;
 
-import io.github.sbeholder32167.oidctemplate.client.config.OIDCConfig;
+import io.github.sbeholder32167.oidctemplate.client.config.provider.OIDCProviderConfig;
 import io.github.sbeholder32167.oidctemplate.client.exception.TokenProcessingException;
 import io.github.sbeholder32167.oidctemplate.client.exception.TokenVerifyException;
 import io.github.sbeholder32167.oidctemplate.client.tokens.OIDCTokens;
@@ -44,12 +44,12 @@ public abstract class AbstractOIDCProvider implements OIDCProvider{
     protected static final String REFRESH_EXPIRES_IN = "refresh_expires_in";
     protected static final String REFRESH_TOKEN = "refresh_token";
 
-    protected final OIDCConfig oidcConfig;
+    protected final OIDCProviderConfig oidcProviderConfig;
     protected final RestfulUtil restfulUtil;
     protected final OIDCAuthParameterStorage oidcAuthParameterStorage;
-    protected AbstractOIDCProvider(OIDCConfig config, RestfulUtil restfulUtil,
+    protected AbstractOIDCProvider(OIDCProviderConfig config, RestfulUtil restfulUtil,
                                    OIDCAuthParameterStorage oidcAuthParameterStorage){
-        this.oidcConfig = config;
+        this.oidcProviderConfig = config;
         this.restfulUtil = restfulUtil;
         this.oidcAuthParameterStorage = oidcAuthParameterStorage;
     }
@@ -90,7 +90,7 @@ public abstract class AbstractOIDCProvider implements OIDCProvider{
      * @throws TokenVerifyException 200 응답을 받지 못했을 경우 발생
      */
     protected void queryTokenInfo(final String accessToken) throws TokenVerifyException{
-        if (OIDCUtil.queryAPIbyMap(this.restfulUtil, this.oidcConfig.getUserinfoEndpoint(), accessToken,
+        if (OIDCUtil.queryAPIbyMap(this.restfulUtil, this.oidcProviderConfig.getUserinfoEndpoint(), accessToken,
                 HttpMethod.GET, null) == null){
             throw new TokenVerifyException(TokenVerifyException.Cause.USER_INFO_QUERY_FAILED, "Token verification has failed.");
         }

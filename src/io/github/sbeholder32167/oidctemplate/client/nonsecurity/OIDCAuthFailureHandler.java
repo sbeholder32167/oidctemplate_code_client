@@ -13,6 +13,7 @@
 package io.github.sbeholder32167.oidctemplate.client.nonsecurity;
 
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLoginAdapter;
+import io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig;
 import io.github.sbeholder32167.oidctemplate.client.exception.OIDCException;
 
 import javax.servlet.http.HttpServletRequest;
@@ -27,15 +28,17 @@ import java.io.IOException;
  * Bean으로 등록되어 사용된다.<br>
  * 필요시 상속 후 재정의하여 사용할 것.</p>
  *
+ * v1.1.0 Client Config 적용  2026-12-09<br/>
+ *
  * @author sbeholder6684
- * @version 1.0.0
+ * @version 1.1.0
  * @since 2026-06-29
  */
 //-- XML Bean 등록
 public class OIDCAuthFailureHandler {
     private final String failureUri;
-    public OIDCAuthFailureHandler(final String failureUri){
-        this.failureUri = failureUri;
+    public OIDCAuthFailureHandler(final OIDCClientConfig oidcClientConfig){
+        this.failureUri = oidcClientConfig.getAuthFailureUri();
     }
 
     /**

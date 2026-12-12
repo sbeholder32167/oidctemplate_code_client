@@ -15,7 +15,7 @@ package io.github.sbeholder32167.oidctemplate.verify;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.interfaces.Claim;
 import com.auth0.jwt.interfaces.DecodedJWT;
-import io.github.sbeholder32167.oidctemplate.client.config.OIDCConfig;
+import io.github.sbeholder32167.oidctemplate.client.config.provider.OIDCProviderConfig;
 import io.github.sbeholder32167.oidctemplate.client.exception.TokenVerifyException;
 import io.github.sbeholder32167.oidctemplate.util.LogUtil;
 
@@ -37,11 +37,11 @@ public class TokenVerifier {
      * ID Token을 검증한다<br/>
      * 검증 항목은 iss, exp, iat, nbf, aud, azp, nonce이다.
      * @param idToken ID Token
-     * @param oidcConfig OIDC Config Bean.
+     * @param oidcProviderConfig OIDC Config Bean.
      * @param nonce 인증 Flow 시작 시 서버로 보낸 임의의 값. 없을 경우 비교하지 않는다. 빈칸 또는 null일 수도 있다.
      * @throws TokenVerifyException 검증 실패 시 발생.
      */
-    public static void verifyIDToken(final String idToken, final OIDCConfig oidcConfig, final String nonce) throws TokenVerifyException {
+    public static void verifyIDToken(final String idToken, final OIDCProviderConfig oidcProviderConfig, final String nonce) throws TokenVerifyException {
         DecodedJWT decodedTkn;
         try{
             decodedTkn = JWT.decode(idToken);
@@ -49,15 +49,15 @@ public class TokenVerifier {
             throw new TokenVerifyException(TokenVerifyException.Cause.DECODE_JWT, jwtDecodeException.getLocalizedMessage());
         }
         //-- check issuedAt, expiration time, Not Before time.
-        checkIssuedExpirationTime(decodedTkn, oidcConfig.getIatSkewSec());
+        checkIssuedExpirationTime(decodedTkn, oidcProviderConfig.getIatSkewSec());
         //-- check issuer.
-        String target = oidcConfig.getIssuer();
+        String target = oidcProviderConfig.getIssuer();
         if (target == null || target.isEmpty()){
             throw new TokenVerifyException(TokenVerifyException.Cause.NO_CLAIM, "Issuer not in config.");
         }
         checkIssuer(decodedTkn, target);
         //-- check audience.
-        target = oidcConfig.getClientId();
+        target = oidcProviderConfig.getClientId();
         if (target == null || target.isEmpty()){
             throw new TokenVerifyException(TokenVerifyException.Cause.NO_CLAIM, "Client ID not in config.");
         }
@@ -75,10 +75,10 @@ public class TokenVerifier {
      * 검증 항목은 iss, exp, iat, nbf, aud, azp이다.
      *
      * @param accessToken Access Token
-     * @param oidcConfig OIDC Config Bean.
+     * @param oidcProviderConfig OIDC Config Bean.
      * @throws TokenVerifyException 검증 실패 시 발생.
      */
-    public static void verifyAccessToken(final String accessToken, final OIDCConfig oidcConfig) throws TokenVerifyException {
+    public static void verifyAccessToken(final String accessToken, final OIDCProviderConfig oidcProviderConfig) throws TokenVerifyException {
         DecodedJWT decodedTkn;
         try {
             decodedTkn = JWT.decode(accessToken);
@@ -86,15 +86,15 @@ public class TokenVerifier {
             throw new TokenVerifyException(TokenVerifyException.Cause.DECODE_JWT, jwtDecodeException.getLocalizedMessage());
         }
         //-- check issuedAt, expiration time, Not Before time.
-        checkIssuedExpirationTime(decodedTkn, oidcConfig.getIatSkewSec());
+        checkIssuedExpirationTime(decodedTkn, oidcProviderConfig.getIatSkewSec());
         //-- check Issuer
-        String target = oidcConfig.getIssuer();
+        String target = oidcProviderConfig.getIssuer();
         if (target == null || target.isEmpty()) {
             throw new TokenVerifyException(TokenVerifyException.Cause.NO_CLAIM, "Issuer not in config.");
         }
         checkIssuer(decodedTkn, target);
         //-- check Authorized Party.
-        target = oidcConfig.getClientId();
+        target = oidcProviderConfig.getClientId();
         if (target == null || target.isEmpty()) {
             throw new TokenVerifyException(TokenVerifyException.Cause.NO_CLAIM, "Client ID not in config.");
         }

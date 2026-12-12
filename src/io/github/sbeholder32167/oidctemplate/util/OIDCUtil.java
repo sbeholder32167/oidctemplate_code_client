@@ -18,7 +18,7 @@ import com.auth0.jwt.interfaces.Claim;
 import io.github.sbeholder32167.oidctemplate.OIDCConstants;
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLogoutAdapter;
 import io.github.sbeholder32167.oidctemplate.client.exception.*;
-import io.github.sbeholder32167.oidctemplate.client.config.OIDCConfig;
+import io.github.sbeholder32167.oidctemplate.client.config.provider.OIDCProviderConfig;
 import io.github.sbeholder32167.oidctemplate.client.OIDCTokenTransferObject;
 import io.github.sbeholder32167.oidctemplate.client.tokens.OIDCTokens;
 import io.github.sbeholder32167.oidctemplate.client.provider.OIDCProvider;
@@ -147,13 +147,13 @@ public class OIDCUtil {
     /**
      * Token Endpoint에 요청하여 Token을 받아온다.
      * @param restUtil RestfulUtil Object.
-     * @param config OIDCConfig bean.
+     * @param config OIDC Provider Config bean.
      * @param code 인증 완료 코드
      * @param codeVerifier PKCE Code Verifier
      * @param sessionState 인증 후 리턴되는 State.
      * @return JWKS 검증이 되지 않은 토큰<br>id_token, access_token, refresh_token<br>Nullable
      */
-    public static Map<String, Object> exchangeCodeForToken(final RestfulUtil restUtil, final OIDCConfig config,
+    public static Map<String, Object> exchangeCodeForToken(final RestfulUtil restUtil, final OIDCProviderConfig config,
                                                            String code, String codeVerifier, String state,
                                                            String sessionState, String scope, String redirectUri) {
         //-- Access Token과 idToken을 받아온다..
@@ -192,11 +192,11 @@ public class OIDCUtil {
     /**
      * 토큰 갱신
      * @param restUtil RestfulUtil Object.
-     * @param config OIDCConfig bean.
+     * @param config OIDC Provider Config bean.
      * @param refreshToken Refresh Token
      * @return JWKS 검증이 되지 않은 토큰<br>id_token, access_token, refresh_token<br>Nullable
      */
-    public static Map<String, Object> refreshToken(final RestfulUtil restUtil, final OIDCConfig config,
+    public static Map<String, Object> refreshToken(final RestfulUtil restUtil, final OIDCProviderConfig config,
                                                    final String refreshToken) {
         final HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
@@ -224,10 +224,10 @@ public class OIDCUtil {
      * Client Credentials Type의 Token을 받아온다.<br>
      * 일반 사용자 인증이 필요한 Token들과 다르다.<br>
      * @param restUtil RestfulUtil Object.
-     * @param config OIDCConfig bean.
+     * @param config OIDC Provider Config bean.
      * @return JWKS 검증이 되지 않은 토큰<br>access_token<br>Nullable
      */
-    public static Map<String, Object> getTokensByClientCredentials(final RestfulUtil restUtil, final OIDCConfig config){
+    public static Map<String, Object> getTokensByClientCredentials(final RestfulUtil restUtil, final OIDCProviderConfig config){
         final HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
         Map<String, String> bodyParams = new HashMap<String, String>();
@@ -393,7 +393,7 @@ public class OIDCUtil {
      * @param <T> 템플릿
      */
     public static <T> ResponseEntity<T> queryAPI(RestfulUtil restUtil, final String uri, final String accessToken,
-                                               HttpMethod method, Map<String, String> param, Class<T> resultClass){
+                                                 HttpMethod method, Map<String, String> param, Class<T> resultClass){
         final HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
         headers.set("Authorization", "Bearer " + accessToken);

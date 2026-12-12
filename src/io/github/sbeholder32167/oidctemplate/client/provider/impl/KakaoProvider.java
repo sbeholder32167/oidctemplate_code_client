@@ -16,7 +16,7 @@ import io.github.sbeholder32167.oidctemplate.OIDCConstants;
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLogoutAdapter;
 import io.github.sbeholder32167.oidctemplate.client.OIDCDataTransferObject;
 import io.github.sbeholder32167.oidctemplate.client.OIDCTokenTransferObject;
-import io.github.sbeholder32167.oidctemplate.client.config.OIDCConfig;
+import io.github.sbeholder32167.oidctemplate.client.config.provider.OIDCProviderConfig;
 import io.github.sbeholder32167.oidctemplate.client.exception.*;
 import io.github.sbeholder32167.oidctemplate.client.provider.AbstractOIDCProvider;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSession;
@@ -48,7 +48,7 @@ import java.util.UUID;
  */
 //-- XML Bean 등록
 public class KakaoProvider extends AbstractOIDCProvider {
-    public KakaoProvider(OIDCConfig config, RestfulUtil restfulUtil, OIDCAuthParameterStorage oidcAuthParameterStorage) {
+    public KakaoProvider(OIDCProviderConfig config, RestfulUtil restfulUtil, OIDCAuthParameterStorage oidcAuthParameterStorage) {
         super(config, restfulUtil, oidcAuthParameterStorage);
     }
 
@@ -56,7 +56,7 @@ public class KakaoProvider extends AbstractOIDCProvider {
     public void redirectIDPAuthPage(HttpServletRequest request, HttpServletResponse response, String redirectUri) throws AuthenticationCodeFlowException, IOException {
         String redirectUrl;
         if (redirectUri == null){
-            redirectUrl = this.oidcConfig.getRedirectUri();
+            redirectUrl = this.oidcProviderConfig.getRedirectUri();
         }else{
             redirectUrl = OIDCUtil.buildFullUrl(request, redirectUri);
         }
@@ -72,14 +72,14 @@ public class KakaoProvider extends AbstractOIDCProvider {
         this.oidcAuthParameterStorage.setRequestParameter(STATE_ATTR, state, sessionId);
         String nonce = UUID.randomUUID().toString();
         this.oidcAuthParameterStorage.setRequestParameter(NONCE_ATTR, nonce, sessionId);
-        StringBuilder builder = new StringBuilder(this.oidcConfig.getAuthenticationEndpoint());
-        builder.append("?client_id=").append(this.oidcConfig.getClientId())
+        StringBuilder builder = new StringBuilder(this.oidcProviderConfig.getAuthenticationEndpoint());
+        builder.append("?client_id=").append(this.oidcProviderConfig.getClientId())
                 .append("&redirect_uri=").append(URLEncoder.encode(redirectUrl, "UTF-8"))
                 .append("&response_type=code")
-                .append("&scope=").append(this.oidcConfig.getScope())
+                .append("&scope=").append(this.oidcProviderConfig.getScope())
                 .append("&state=").append(state)
                 .append("&nonce=").append(nonce);
-        if (this.oidcConfig.isUsePkce()){
+        if (this.oidcProviderConfig.isUsePkce()){
             String codeVerifier = OIDCUtil.generateCodeVerifier();
             this.oidcAuthParameterStorage.setRequestParameter(PKCE_ATTR, codeVerifier, sessionId);
             builder.append("&code_challenge=").append(OIDCUtil.generateCodeChallenge(codeVerifier))
@@ -107,7 +107,7 @@ public class KakaoProvider extends AbstractOIDCProvider {
         String savedState = String.valueOf(this.oidcAuthParameterStorage.getRequestParameterValue(STATE_ATTR, true, sessionId));
         String codeVerifier = String.valueOf(this.oidcAuthParameterStorage.getRequestParameterValue(PKCE_ATTR, true, sessionId));
         String nonce = String.valueOf(this.oidcAuthParameterStorage.getRequestParameterValue(NONCE_ATTR, true, sessionId));
-        String scope = this.oidcConfig.getScope();
+        String scope = this.oidcProviderConfig.getScope();
         if (state == null || state.isEmpty() ||
                 code == null || code.isEmpty() ||
                 savedState == null || savedState.isEmpty() ||
@@ -143,7 +143,7 @@ public class KakaoProvider extends AbstractOIDCProvider {
     @Override
     public OIDCTokenTransferObject acquireTokens(OIDCDataTransferObject dto, String redirectUri) throws AuthenticationCodeFlowException {
         Map<String, Object> tokenResponse = OIDCUtil.exchangeCodeForToken(
-                this.restfulUtil, this.oidcConfig,
+                this.restfulUtil, this.oidcProviderConfig,
                 dto.getCode(), dto.getCodeVerifier(), dto.getState(), "", dto.getScope(),
                 redirectUri);
         if (tokenResponse == null || tokenResponse.isEmpty()){
@@ -182,7 +182,7 @@ public class KakaoProvider extends AbstractOIDCProvider {
             LogUtil.info("Not available refresh token.", this);
             throw new TokenRefreshException(TokenRefreshException.Cause.INSUFFICIENT, "Not available refresh token.");
         }
-        Map<String, Object> tokenResponse = OIDCUtil.refreshToken(this.restfulUtil, this.oidcConfig, refreshToken);
+        Map<String, Object> tokenResponse = OIDCUtil.refreshToken(this.restfulUtil, this.oidcProviderConfig, refreshToken);
         if (tokenResponse == null || tokenResponse.isEmpty()){
             throw new TokenRefreshException(TokenRefreshException.Cause.NO_RESPONSE, "Null Token response.");
         }
@@ -199,9 +199,9 @@ public class KakaoProvider extends AbstractOIDCProvider {
 
     @Override
     public void verifyToken(OIDCTokenTransferObject tto, final String nonce) throws TokenVerifyException {
-        TokenVerifier.verifyIDToken(tto.getIdToken(), this.oidcConfig, nonce);
+        TokenVerifier.verifyIDToken(tto.getIdToken(), this.oidcProviderConfig, nonce);
         try{
-            RSAJWKSVerifier.verifyToken(this.restfulUtil, this.oidcConfig.getJwksUri(), tto.getIdToken(), true);
+            RSAJWKSVerifier.verifyToken(this.restfulUtil, this.oidcProviderConfig.getJwksUri(), tto.getIdToken(), true);
         }catch(JWKSException je){
             throw new TokenVerifyException(TokenVerifyException.Cause.JWKS, "JWKS Error:" + je.step.name() + "-" +  je.getMessage());
         }
@@ -230,8 +230,8 @@ public class KakaoProvider extends AbstractOIDCProvider {
         //-- Kakao의 경우 inboundLogoutUri를 KakaoConfig Bean에 반드시 설정해주어야 하며,
         //-- 그 값은 OIDCLogoutFilter의 idpLogoutUrl과 일치해야 한다
         //-- Redirect to Kakao Logout URI.
-        String logoutUri = this.oidcConfig.getLogoutUri() + "?client_id=" + this.oidcConfig.getClientId() +
-                "&logout_redirect_uri=" + this.oidcConfig.getInboundLogoutUri();
+        String logoutUri = this.oidcProviderConfig.getLogoutUri() + "?client_id=" + this.oidcProviderConfig.getClientId() +
+                "&logout_redirect_uri=" + this.oidcProviderConfig.getInboundLogoutUri();
         response.sendRedirect(logoutUri);
     }
 
@@ -247,7 +247,7 @@ public class KakaoProvider extends AbstractOIDCProvider {
         //-- invalidate OIDC Session and legacy Session.
         OIDCUtil.doLogout(sObj.getSid(), request, response, oidcSessionManager,clientLogoutAdapter,true);
         try {
-            response.sendRedirect(this.oidcConfig.getPostLogoutUri());
+            response.sendRedirect(this.oidcProviderConfig.getPostLogoutUri());
         } catch (IOException e) {
             LogUtil.error(e.getMessage(), this);
         }

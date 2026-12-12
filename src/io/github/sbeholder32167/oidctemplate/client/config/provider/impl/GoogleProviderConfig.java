@@ -10,9 +10,10 @@
  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  See the License for the specific language governing permissions and limitations under the License.
  */
-package io.github.sbeholder32167.oidctemplate.client.config.impl;
+package io.github.sbeholder32167.oidctemplate.client.config.provider.impl;
 
-import io.github.sbeholder32167.oidctemplate.client.config.OIDCConfig;
+import io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig;
+import io.github.sbeholder32167.oidctemplate.client.config.provider.OIDCProviderConfig;
 import io.github.sbeholder32167.oidctemplate.client.exception.ConfigException;
 import io.github.sbeholder32167.oidctemplate.rest.RestfulUtil;
 import org.springframework.http.HttpHeaders;
@@ -23,7 +24,7 @@ import org.springframework.stereotype.Component;
 import javax.annotation.PostConstruct;
 
 /**
- * Google Config Class.
+ * Google provider Config Class.
  *
  * <p>Google 인증 관련 Endpoint Config.<br>
  * Discovery URL 사용
@@ -34,16 +35,17 @@ import javax.annotation.PostConstruct;
  * @since 2026-09-03
  */
 @Component("googleConfig")
-public class GoogleConfig extends OIDCConfig {
+public class GoogleProviderConfig extends OIDCProviderConfig {
     private final RestfulUtil restfulUtil;
-    public GoogleConfig(RestfulUtil restfulUtil){
+    public GoogleProviderConfig(OIDCClientConfig oidcClientConfig, RestfulUtil restfulUtil){
+        super(oidcClientConfig);
         this.restfulUtil = restfulUtil;
     }
 
     @PostConstruct
     private void initialize() throws ConfigException {
         final String googleDiscoveryUrl = "https://accounts.google.com/.well-known/openid-configuration";
-        ResponseEntity<OIDCConfig> response = this.restfulUtil.doRestful(googleDiscoveryUrl, HttpMethod.GET, new HttpHeaders(), null, OIDCConfig.class);
+        ResponseEntity<OIDCProviderConfig> response = this.restfulUtil.doRestful(googleDiscoveryUrl, HttpMethod.GET, new HttpHeaders(), null, OIDCProviderConfig.class);
         if (response == null || response.getStatusCode().value() != 200){
             throw new ConfigException("Failed to load Google configuration.");
         }

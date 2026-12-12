@@ -14,6 +14,7 @@ package io.github.sbeholder32167.oidctemplate.client.nonsecurity;
 
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientAuthConvertAdapter;
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLegacySessionAdapter;
+import io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig;
 import io.github.sbeholder32167.oidctemplate.client.exception.*;
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientOIDCExceptionAdapter;
 import io.github.sbeholder32167.oidctemplate.client.OIDCDataTransferObject;
@@ -38,8 +39,10 @@ import java.io.IOException;
  * web.xml에 org.springframework.web.filter.DelegatingFilterProxy를 적용한 후<br>
  * Bean으로 등록하여 사용<br></p>
  *
+ * v1.1.0 Client Config 적용  2026-12-09<br/>
+ *
  * @author sbeholder6684
- * @version 1.0.0
+ * @version 1.1.0
  * @since 2026-07-12
  */
 //-- XML Bean 등록
@@ -54,14 +57,14 @@ public class OIDCLoginFilter extends GenericFilterBean {
     private final OIDCAuthSuccessHandler successHandler;
     private final OIDCAuthFailureHandler failureHandler;
 
-    public OIDCLoginFilter(final String entryEndpoint, final String redirectEndpoint,
+    public OIDCLoginFilter(final OIDCClientConfig oidcClientConfig,
                            final OIDCProvider oidcProvider, final OIDCSessionManager oidcSessionManager,
                            final ClientAuthConvertAdapter authConvertAdapter,
                            final ClientLegacySessionAdapter clientLegacySessionAdapter,
                            final OIDCAuthSuccessHandler successHandler,
                            final OIDCAuthFailureHandler failureHandler){
-        this.entryUri = entryEndpoint;
-        this.redirectUri = redirectEndpoint;
+        this.entryUri = oidcClientConfig.getAuthUri();
+        this.redirectUri = oidcClientConfig.getRedirectUri();
         this.oidcProvider = oidcProvider;
         this.successHandler = successHandler;
         this.failureHandler = failureHandler;

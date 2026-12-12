@@ -48,6 +48,7 @@
            <!-- Required: OIDC Filter -->
            <custom-filter ref="OIDCLoginFilter" before="FORM_LOGIN_FILTER" />
            <custom-filter ref="OIDCLogoutFilter" before="LOGOUT_FILTER" />
+           <custom-filter ref="OIDCSessionFilter" after="LOGOUT_FILTER" />
            <csrf request-matcher-ref="idpLogoutMatcher" disabled="true" />
 
            <!-- Legacy Login / Logout (Example)-->

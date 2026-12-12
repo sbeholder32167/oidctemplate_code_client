@@ -15,7 +15,7 @@ package io.github.sbeholder32167.oidctemplate.client.provider.impl;
 import com.auth0.jwt.interfaces.Claim;
 import io.github.sbeholder32167.oidctemplate.OIDCConstants;
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLogoutAdapter;
-import io.github.sbeholder32167.oidctemplate.client.config.OIDCConfig;
+import io.github.sbeholder32167.oidctemplate.client.config.provider.OIDCProviderConfig;
 import io.github.sbeholder32167.oidctemplate.client.exception.*;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSession;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionManager;
@@ -50,7 +50,7 @@ import java.util.UUID;
  */
 //-- XML Bean 등록
 public class KeycloakProvider extends AbstractOIDCProvider {
-    public KeycloakProvider(final OIDCConfig config, final RestfulUtil restfulUtil,
+    public KeycloakProvider(final OIDCProviderConfig config, final RestfulUtil restfulUtil,
                             final OIDCAuthParameterStorage oidcAuthParameterStorage){
         super(config, restfulUtil, oidcAuthParameterStorage);
     }
@@ -59,7 +59,7 @@ public class KeycloakProvider extends AbstractOIDCProvider {
     public void redirectIDPAuthPage(HttpServletRequest request, HttpServletResponse response, final String redirectUri) throws AuthenticationCodeFlowException, IOException{
         String redirectUrl;
         if (redirectUri == null){
-            redirectUrl = this.oidcConfig.getRedirectUri();
+            redirectUrl = this.oidcProviderConfig.getRedirectUri();
         }else{
             redirectUrl = OIDCUtil.buildFullUrl(request, redirectUri);
         }
@@ -75,14 +75,14 @@ public class KeycloakProvider extends AbstractOIDCProvider {
         this.oidcAuthParameterStorage.setRequestParameter(STATE_ATTR, state, sessionId);
         String nonce = UUID.randomUUID().toString();
         this.oidcAuthParameterStorage.setRequestParameter(NONCE_ATTR, nonce, sessionId);
-        StringBuilder builder = new StringBuilder(this.oidcConfig.getAuthenticationEndpoint());
-        builder.append("?client_id=").append(this.oidcConfig.getClientId())
+        StringBuilder builder = new StringBuilder(this.oidcProviderConfig.getAuthenticationEndpoint());
+        builder.append("?client_id=").append(this.oidcProviderConfig.getClientId())
                 .append("&redirect_uri=").append(URLEncoder.encode(redirectUrl, "UTF-8"))
                 .append("&response_type=code")
-                .append("&scope=").append(this.oidcConfig.getScope())
+                .append("&scope=").append(this.oidcProviderConfig.getScope())
                 .append("&state=").append(state)
                 .append("&nonce=").append(nonce);
-        if (this.oidcConfig.isUsePkce()){
+        if (this.oidcProviderConfig.isUsePkce()){
             String codeVerifier = OIDCUtil.generateCodeVerifier();
             this.oidcAuthParameterStorage.setRequestParameter(PKCE_ATTR, codeVerifier, sessionId);
             builder.append("&code_challenge=").append(OIDCUtil.generateCodeChallenge(codeVerifier))
@@ -111,7 +111,7 @@ public class KeycloakProvider extends AbstractOIDCProvider {
         String savedState = String.valueOf(this.oidcAuthParameterStorage.getRequestParameterValue(STATE_ATTR, true, sessionId));
         String codeVerifier = String.valueOf(this.oidcAuthParameterStorage.getRequestParameterValue(PKCE_ATTR, true, sessionId));
         String nonce = String.valueOf(this.oidcAuthParameterStorage.getRequestParameterValue(NONCE_ATTR, true, sessionId));
-        String scope = this.oidcConfig.getScope();
+        String scope = this.oidcProviderConfig.getScope();
         if (state == null || state.isEmpty() ||
                 code == null || code.isEmpty() ||
                 savedState == null || savedState.isEmpty() ||
@@ -146,7 +146,7 @@ public class KeycloakProvider extends AbstractOIDCProvider {
 
     public synchronized OIDCTokenTransferObject acquireTokens(OIDCDataTransferObject dto, final String redirectUri) throws AuthenticationCodeFlowException {
         Map<String, Object> tokenResponse = OIDCUtil.exchangeCodeForToken(
-                this.restfulUtil, this.oidcConfig,
+                this.restfulUtil, this.oidcProviderConfig,
                 dto.getCode(), dto.getCodeVerifier(), dto.getState(), dto.getSessionState(), dto.getScope(),
                 redirectUri);
         if (tokenResponse == null || tokenResponse.isEmpty()){
@@ -174,7 +174,7 @@ public class KeycloakProvider extends AbstractOIDCProvider {
     }
 
     public synchronized OIDCTokenTransferObject refreshTokens(final String refreshToken) throws TokenRefreshException {
-        Map<String, Object> tokenResponse = OIDCUtil.refreshToken(this.restfulUtil, this.oidcConfig, refreshToken);
+        Map<String, Object> tokenResponse = OIDCUtil.refreshToken(this.restfulUtil, this.oidcProviderConfig, refreshToken);
         if (tokenResponse == null || tokenResponse.isEmpty()){
             throw new TokenRefreshException(TokenRefreshException.Cause.NO_RESPONSE, "Null Token response.");
         }
@@ -203,11 +203,11 @@ public class KeycloakProvider extends AbstractOIDCProvider {
 
     @Override
     public void verifyToken(final OIDCTokenTransferObject tto, final String nonce) throws TokenVerifyException {
-        TokenVerifier.verifyIDToken(tto.getIdToken(), this.oidcConfig, nonce);
-        TokenVerifier.verifyAccessToken(tto.getAccessToken(), this.oidcConfig);
+        TokenVerifier.verifyIDToken(tto.getIdToken(), this.oidcProviderConfig, nonce);
+        TokenVerifier.verifyAccessToken(tto.getAccessToken(), this.oidcProviderConfig);
         try{
-            RSAJWKSVerifier.verifyToken(this.restfulUtil, this.oidcConfig.getJwksUri(), tto.getIdToken());
-            RSAJWKSVerifier.verifyToken(this.restfulUtil, this.oidcConfig.getJwksUri(), tto.getAccessToken());
+            RSAJWKSVerifier.verifyToken(this.restfulUtil, this.oidcProviderConfig.getJwksUri(), tto.getIdToken());
+            RSAJWKSVerifier.verifyToken(this.restfulUtil, this.oidcProviderConfig.getJwksUri(), tto.getAccessToken());
         }catch(JWKSException je){
             throw new TokenVerifyException(TokenVerifyException.Cause.JWKS, "JWKS Error:" + je.step.name() + "-" +  je.getMessage());
         }
@@ -277,14 +277,13 @@ public class KeycloakProvider extends AbstractOIDCProvider {
         }
         //-- invalidate OIDC Session and legacy Session.
         OIDCUtil.doLogout(sObj.getSid(), request, response, oidcSessionManager,clientLogoutAdapter,true);
-        // NOSONAR String postLogoutRedirectUrl = OIDCUtil.buildFullUrl(request, this.oidcConfig.getPostLogoutUri());
-        String postLogoutRedirectUrl = this.oidcConfig.getPostLogoutUri();
+        String postLogoutRedirectUrl = this.oidcProviderConfig.getPostLogoutUri();
         String idTokenHint = sObj.getTokens().getIDToken();
         if (idTokenHint == null || idTokenHint.isEmpty()) {
             LogUtil.error("Id Token Not found.", this);
             throw new OIDCLogoutException(AuthenticationCodeFlowException.Cause.INSUFFICIENT, "Not found ID token.");
         }
-        String logoutUri = this.oidcConfig.getLogoutUri() + "?client_id=" + this.oidcConfig.getClientId() +
+        String logoutUri = this.oidcProviderConfig.getLogoutUri() + "?client_id=" + this.oidcProviderConfig.getClientId() +
                 "&post_logout_redirect_uri=" + postLogoutRedirectUrl +
                 "&id_token_hint=" + idTokenHint;
         response.sendRedirect(logoutUri);
@@ -311,7 +310,7 @@ public class KeycloakProvider extends AbstractOIDCProvider {
                 throw new OIDCLogoutException(AuthenticationCodeFlowException.Cause.NULL_VALUE, "Null logout token");
             }
             try {
-                RSAJWKSVerifier.verifyToken(this.restfulUtil, this.oidcConfig.getJwksUri(), logoutToken);
+                RSAJWKSVerifier.verifyToken(this.restfulUtil, this.oidcProviderConfig.getJwksUri(), logoutToken);
             }catch(JWKSException je){
                 throw new OIDCLogoutException(AuthenticationCodeFlowException.Cause.INVALID, je.getLocalizedMessage());
             }

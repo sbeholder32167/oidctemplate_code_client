@@ -13,7 +13,7 @@
 package io.github.sbeholder32167.oidctemplate.util;
 
 import com.auth0.jwt.interfaces.Claim;
-import io.github.sbeholder32167.oidctemplate.client.config.OIDCConfig;
+import io.github.sbeholder32167.oidctemplate.client.config.provider.OIDCProviderConfig;
 import io.github.sbeholder32167.oidctemplate.client.tokens.OIDCTokens;
 import io.github.sbeholder32167.oidctemplate.rest.RestfulUtil;
 import org.springframework.http.*;
@@ -58,11 +58,12 @@ public class KeycloakUtil {
                 return null;
             }
 
-            List<?> rawList = (List<?>) rolesData;
-            return rawList.stream().filter(String.class::isInstance)
-                    .map(String.class::cast).collect(Collectors.toList());
-            //-- Under JDK 1.8
-            //return (List<String>)rolesData;
+            //-- After JDK 1.7
+            //List<?> rawList = (List<?>) rolesData;
+            //return rawList.stream().filter(String.class::isInstance)
+            //        .map(String.class::cast).collect(Collectors.toList());
+            //-- Before JDK 1.8
+            return (List<String>)rolesData;
         }catch (Exception je){
             LogUtil.error("JWT Decode Exception:" + je.getLocalizedMessage(), KeycloakUtil.class.getName());
             return null;
@@ -87,11 +88,12 @@ public class KeycloakUtil {
                 return null;
             }
 
-            List<?> rawList = (List<?>) rolesData;
-            return rawList.stream().filter(String.class::isInstance)
-                    .map(String.class::cast).collect(Collectors.toList());
-            //-- Under JDK 1.8
-            //return (List<String>)rolesData;
+            //-- After JDK 1.7
+            //List<?> rawList = (List<?>) rolesData;
+            //return rawList.stream().filter(String.class::isInstance)
+            //        .map(String.class::cast).collect(Collectors.toList());
+            //-- Before JDK 1.8
+            return (List<String>)rolesData;
         } catch (Exception e) {
             LogUtil.error("Keycloak Realm Role Extraction Exception: " + e.getLocalizedMessage(), KeycloakUtil.class.getName());
             return null;
@@ -122,10 +124,10 @@ public class KeycloakUtil {
     /**
      * Back Channel Post IDP Logout
      * @param restfulUtil Restful 객체.
-     * @param config OIDC Config bean 객체.
+     * @param config OIDC Provider Config bean 객체.
      * @param oidcTokens 세션 내 인증 객체.
      */
-    public static void logoutIDP(RestfulUtil restfulUtil, OIDCConfig config, OIDCTokens oidcTokens){
+    public static void logoutIDP(RestfulUtil restfulUtil, OIDCProviderConfig config, OIDCTokens oidcTokens){
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
         Map<String, String> bodyParam = new HashMap<String, String>();

@@ -12,6 +12,7 @@
  */
 package io.github.sbeholder32167.oidctemplate.client.security;
 
+import io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig;
 import io.github.sbeholder32167.oidctemplate.client.exception.AuthenticationCodeFlowException;
 import io.github.sbeholder32167.oidctemplate.client.exception.NoWasSessionException;
 import io.github.sbeholder32167.oidctemplate.client.OIDCDataTransferObject;
@@ -37,8 +38,10 @@ import java.io.IOException;
  * Authentication Manager의 {@link OIDCAuthenticationProvider}에서 후속 Logic이 진행된다.<br>
  * Bean으로 등록하여 사용<br></p>
  *
+ * v1.1.0 Client Config 적용  2026-12-09<br/>
+ *
  * @author sbeholder6684
- * @version 1.0.0
+ * @version 1.1.0
  * @since 2026-07-12
  * @see OIDCAuthenticationProvider
  */
@@ -48,14 +51,14 @@ public class OIDCLoginFilter extends AbstractAuthenticationProcessingFilter{
     private final String redirectUri;
     private final OIDCProvider oidcProvider;
 
-    public OIDCLoginFilter(final String entryEndpoint, final String redirectEndpoint,
+    public OIDCLoginFilter(final OIDCClientConfig oidcClientConfig,
                            final OIDCProvider oidcProvider){
         super(new OrRequestMatcher(
-            new AntPathRequestMatcher(entryEndpoint),
-            new AntPathRequestMatcher(redirectEndpoint)
+            new AntPathRequestMatcher(oidcClientConfig.getAuthUri()),
+            new AntPathRequestMatcher(oidcClientConfig.getRedirectUri())
         ));
-        this.entryUri = entryEndpoint;
-        this.redirectUri = redirectEndpoint;
+        this.entryUri = oidcClientConfig.getAuthUri();
+        this.redirectUri = oidcClientConfig.getRedirectUri();
         this.oidcProvider = oidcProvider;
     }
 
