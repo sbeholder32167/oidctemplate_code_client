@@ -46,7 +46,7 @@ import java.util.Set;
  * @since 2026-12-09
  */
 //-- XML Bean 등록.
-public class OIDCSessionMaintenanceFilter extends OncePerRequestFilter {
+public class OIDCSessionFilter extends OncePerRequestFilter {
     private final PathMatcher pathMatcher = new AntPathMatcher();
     private final OIDCSessionManager oidcSessionManager;
     private final OIDCClientConfig oidcClientConfig;
@@ -54,10 +54,10 @@ public class OIDCSessionMaintenanceFilter extends OncePerRequestFilter {
     private final Set<String> exactPathSet = new HashSet<String>();
     private final Set<String> asteriskPathSet = new HashSet<String>();
 
-    public OIDCSessionMaintenanceFilter(OIDCClientConfig oidcClientConfig,
-                                        OIDCSessionManager oidcSessionManager,
-                                        OIDCAuthParameterStorage requestParameterStorage,
-                                        List<String> excludePathLst) {
+    public OIDCSessionFilter(OIDCClientConfig oidcClientConfig,
+                             OIDCSessionManager oidcSessionManager,
+                             OIDCAuthParameterStorage requestParameterStorage,
+                             List<String> excludePathLst) {
         this.oidcSessionManager = oidcSessionManager;
         this.oidcClientConfig = oidcClientConfig;
         this.requestParameterStorage = requestParameterStorage;

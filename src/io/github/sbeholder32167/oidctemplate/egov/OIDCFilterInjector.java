@@ -14,14 +14,17 @@ package io.github.sbeholder32167.oidctemplate.egov;
 
 import io.github.sbeholder32167.oidctemplate.client.OIDCLogoutFilter;
 import io.github.sbeholder32167.oidctemplate.client.security.OIDCLoginFilter;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionFilter;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.security.web.FilterChainProxy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
+import org.springframework.util.ReflectionUtils;
 
+import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.List;
 import javax.servlet.Filter;
 
@@ -34,17 +37,22 @@ import javax.servlet.Filter;
  * Logout Filter는 LogoutFilter 위치에 삽입된다.<br>
  * egov-security Tag 이용 환경 전용.<br></p>
  *
+ * v1.1.0 OIDC Session Filter has been added.  2026-12-12<br/>
+ *
  * @author sbeholder6684
- * @version 1.0.0
+ * @version 1.1.0
  * @since 2026-07-05
  */
 //-- XML Bean 등록.
 public class OIDCFilterInjector implements BeanPostProcessor {
     private final OIDCLoginFilter oidcLoginFilter;
     private final OIDCLogoutFilter oidcLogoutFilter;
-    public OIDCFilterInjector(OIDCLoginFilter oidcLoginFilter, OIDCLogoutFilter oidcLogoutFilter) {
+    private final OIDCSessionFilter oidcSessionFilter;
+    public OIDCFilterInjector(OIDCLoginFilter oidcLoginFilter, OIDCLogoutFilter oidcLogoutFilter,
+                              OIDCSessionFilter oidcSessionFilter) {
         this.oidcLoginFilter = oidcLoginFilter;
         this.oidcLogoutFilter = oidcLogoutFilter;
+        this.oidcSessionFilter = oidcSessionFilter;
     }
 
     @Override
@@ -54,38 +62,84 @@ public class OIDCFilterInjector implements BeanPostProcessor {
 
     @Override
     public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
-        //-- inject OIDC Filter to filter chain.
-        if (/*beanName.equals("org.springframework.security.filterChainProxy") || */
-                bean instanceof FilterChainProxy) {
-            try {
-                FilterChainProxy filterChainProxy = (FilterChainProxy) bean;
-                for (SecurityFilterChain chain : filterChainProxy.getFilterChains()) {
-                    List<Filter> filters = chain.getFilters();
-                    if (!filters.contains(this.oidcLoginFilter)) {
-                        for (int i = 0; i < filters.size(); i++) {
-                            if (filters.get(i) instanceof UsernamePasswordAuthenticationFilter) {
-                                filters.add(i, this.oidcLoginFilter);
-                                break;
-                            }
-                        }
-                    }
+        if (bean instanceof FilterChainProxy) {
+            FilterChainProxy filterChainProxy = (FilterChainProxy) bean;
+            for (SecurityFilterChain chain : filterChainProxy.getFilterChains()) {
+                List<Filter> filters = chain.getFilters();
+                try {
+                    this.insertBefore(filters, this.oidcLoginFilter, UsernamePasswordAuthenticationFilter.class);
+                    this.insertBefore(filters, this.oidcLogoutFilter, LogoutFilter.class);
+                    this.insertAfterLogoutFilter(filters, this.oidcSessionFilter);
+                } catch (UnsupportedOperationException ex) {
+                    this.applyToImmutableChain(chain, filters);
                 }
-                for (SecurityFilterChain chain : filterChainProxy.getFilterChains()) {
-                    List<Filter> filters = chain.getFilters();
-                    if (!filters.contains(this.oidcLogoutFilter)) {
-                        for (int i = 0; i < filters.size(); i++) {
-                            if (filters.get(i) instanceof LogoutFilter) {
-                                filters.add(i, this.oidcLogoutFilter);
-                                break;
-                            }
-                        }
-                    }
-                }
-                LogUtil.info("OIDC Filter has been injected.", this);
-            } catch (Exception e) {
-                LogUtil.error("Failed to inject OIDC Filter to filter chain.", this);
             }
         }
         return bean;
+    }
+
+    private boolean insertBefore(List<Filter> filters, Filter target, Class<? extends Filter> anchor) {
+        return this.insertAtOffset(filters, target, anchor, 0);
+    }
+    private boolean insertAfterLogoutFilter(List<Filter> filters, Filter target) {
+        return this.insertAtOffset(filters, target, LogoutFilter.class, 1);
+    }
+    private boolean insertAtOffset(List<Filter> filters, Filter target, Class<? extends Filter> anchor, int offset) {
+        if (target == null || filters == null || filters.isEmpty()) {
+            return false;
+        }
+        int anchorIndex = -1;
+        for (int idx = 0; idx < filters.size(); ++idx) {
+            Filter current = filters.get(idx);
+            if (current == target || target.getClass().isInstance(current)) {
+                return false;
+            }
+            if (anchorIndex == -1 && anchor.isInstance(current)) {
+                anchorIndex = idx;
+            }
+        }
+
+        if (anchorIndex == -1) {
+            return false;
+        }
+        filters.add(anchorIndex + offset, target);
+        return true;
+    }
+
+    private void applyToImmutableChain(SecurityFilterChain chain, List<Filter> currentFilters) {
+        List<Filter> updated = new ArrayList<Filter>(currentFilters);
+        boolean changed = false;
+        changed |= this.insertBefore(updated, this.oidcLoginFilter, UsernamePasswordAuthenticationFilter.class);
+        changed |= this.insertBefore(updated, this.oidcLogoutFilter, LogoutFilter.class);
+        changed |= this.insertAfterLogoutFilter(updated, this.oidcSessionFilter);
+        if (!changed) {
+            return;
+        }
+        //-- find list field.
+        Field filtersField = this.findListField(chain.getClass());
+        if (filtersField == null) {
+            throw new IllegalStateException("Unable to refresh filter list. (Immutable SecurityFilterChain): " + chain.getClass().getName());
+        }
+        //-- convert to mutable list field from immutable field.
+        ReflectionUtils.makeAccessible(filtersField);
+        ReflectionUtils.setField(filtersField, chain, updated);
+    }
+
+    /**
+     * find List field in SecurityFilterChain class.<br/>
+     * @param type Class type.
+     * @return List field or Null.
+     */
+    private Field findListField(Class<?> type) {
+        Class<?> current = type;
+        while (current != null && current != Object.class) {
+            for (Field field : current.getDeclaredFields()) {
+                if (List.class.isAssignableFrom(field.getType())) {
+                    return field;
+                }
+            }
+            current = current.getSuperclass();
+        }
+        return null;
     }
 }

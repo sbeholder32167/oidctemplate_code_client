@@ -166,10 +166,10 @@
         <property name="exceptionHandler" ref="OIDCExceptionHandler" />
     </bean>
     <!-- OIDC Session Filter -->
-    <bean id="OIDCSessionFilter" class="io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionMaintenanceFilter">
+    <bean id="OIDCSessionFilter" class="io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionFilter">
         <constructor-arg index="0" ref="OIDCClientConfig" />
         <constructor-arg index="1" ref="OIDCSessionManager" />
-        <constructor-arg index="2" ref="OIDCRequestParameterStorage" />
+        <constructor-arg index="2" ref="OIDCAuthParameterStorage" />
         <constructor-arg index="3">
             <list value-type="java.lang.String">
                 <value>/css/**</value>

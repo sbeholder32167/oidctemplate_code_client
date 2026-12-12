@@ -84,13 +84,13 @@
     </bean>
 
     <!-- Restful Strategy for Restful Object -->
-    <!-- NOSONAR
+    <!--
     <bean id="allAllowRestStrategy" class="io.github.sbeholder32167.oidctemplate.rest.strategy.AllAllowStrategy" />
     -->
     <bean id="normalRestStrategy" class="io.github.sbeholder32167.oidctemplate.rest.strategy.NormalStrategy" />
     <!-- Rest Object -->
     <bean id="restfulUtil" class="io.github.sbeholder32167.oidctemplate.rest.RestfulUtil">
-        <!-- NOSONAR <constructor-arg index="0" ref="allAllowRestStrategy" /> -->
+        <!-- <constructor-arg index="0" ref="allAllowRestStrategy" /> -->
         <constructor-arg index="0" ref="normalRestStrategy" />
     </bean>
 
@@ -138,7 +138,7 @@
         <property name="exceptionHandler" ref="OIDCExceptionHandler" />
     </bean>
     <!-- OIDC Session Filter -->
-    <bean id="OIDCSessionFilter" class="io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionMaintenanceFilter">
+    <bean id="OIDCSessionFilter" class="io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionFilter">
         <constructor-arg index="0" ref="OIDCClientConfig" />
         <constructor-arg index="1" ref="OIDCSessionManager" />
         <constructor-arg index="2" ref="OIDCRequestParameterStorage" />
@@ -163,6 +163,7 @@
     <bean id="oidcFilterInjector" class="io.github.sbeholder32167.oidctemplate.egov.OIDCFilterInjector">
         <constructor-arg index="0" ref="OIDCLoginFilter" />
         <constructor-arg index="1" ref="OIDCLogoutFilter" />
+        <constructor-arg index="2" ref="OIDCSessionFilter" />
     </bean>
     <bean id="oidcProviderInjector" class="io.github.sbeholder32167.oidctemplate.egov.OIDCProviderInjector">
         <constructor-arg index="0" ref="OIDCAuthenticationProvider" />
