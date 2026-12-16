@@ -14,7 +14,11 @@ package io.github.sbeholder32167.oidctemplate.client.config.provider;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig;
+import io.github.sbeholder32167.oidctemplate.client.exception.ConfigException;
+import io.github.sbeholder32167.oidctemplate.util.LogUtil;
+import org.springframework.util.StringUtils;
 
+import javax.annotation.PostConstruct;
 import java.util.Objects;
 
 /**
@@ -23,17 +27,23 @@ import java.util.Objects;
  * <p>OIDC 인증 관련 Provider에 대한 각종 Parameter 및 URI 정보를 가지는 Value Object Class.<br>
  * </p>
  *
- * v1.1.0 공통화 처리  2026-09-02<br/>
- * v1.2.0 이름 및 구조 변경. 2026-12-09<br/>
+ * v1.1.0 공통화 처리  2026-09-02 <br/>
+ * v1.2.0 이름 및 구조 변경. 2026-12-09 <br/>
+ * v1.2.1 Client Secret 환경 변수 적용 개선. 2026-12-16 <br/>
  *
  * @author sbeholder6684
- * @version 1.2.0
+ * @version 1.2.1
  * @since 2026-05-22
  */
+//-- XML Bean 등록.
 public class OIDCProviderConfig {
     protected OIDCClientConfig oidcClientConfig;
     protected OIDCProviderConfig(final OIDCClientConfig oidcClientConfig){
         this.oidcClientConfig = oidcClientConfig;
+        this.clientSecret = System.getenv(this.envClientSecretPropertyName.toUpperCase());
+        if (this.clientSecret == null || this.clientSecret.isEmpty()){
+            this.clientSecret = System.getProperty(this.envClientSecretPropertyName);
+        }
     }
     //-- to use exchange in Restful Object.
     public OIDCProviderConfig(){}
@@ -41,6 +51,8 @@ public class OIDCProviderConfig {
     protected String clientSecret;
     protected String scope;
     protected String usePkce = "Y";
+    //-- Client Secret property name in OS Environment / Run property.
+    protected String envClientSecretPropertyName = "oidc_client_secret";
 
     @JsonProperty(value="issuer", required = true)
     protected String issuer;
@@ -64,13 +76,52 @@ public class OIDCProviderConfig {
      */
     protected int iatSkewSec = 30;
 
+    @PostConstruct
+    protected void checkProperties() throws ConfigException{
+        if (this.clientId == null || this.clientId.isEmpty()){
+            throw new ConfigException("No client id has been provided.");
+        }
+        if (this.clientSecret == null || this.clientSecret.isEmpty()){
+            throw new ConfigException(
+                    "No client secret has been provided in env/property/XML.(" +
+                    this.envClientSecretPropertyName.toUpperCase()+ "," +
+                    this.envClientSecretPropertyName + ")"
+            );
+        }
+        if (this.scope == null || this.scope.isEmpty()){
+            throw new ConfigException("No scope has been provided.");
+        }
+    }
+
     public String getIssuer() { return issuer; }
 
     public String getClientId() { return clientId; }
     public void setClientId(String clientId) { this.clientId = clientId; }
 
+    public String getEnvClientSecretPropertyName() {
+        return envClientSecretPropertyName;
+    }
+    public void setEnvClientSecretPropertyName(String envPropertyName) {
+        this.envClientSecretPropertyName = envPropertyName;
+    }
+
     public String getClientSecret() { return clientSecret; }
-    public void setClientSecret(String clientSecret) { this.clientSecret = clientSecret; }
+    public void setClientSecret(String clientSecret) throws ConfigException{
+        if (this.clientSecret == null || this.clientSecret.isEmpty()){
+            if (!StringUtils.hasText(clientSecret)){
+                throw new ConfigException(
+                    "No client secret has been provided in env/property/XML.(" +
+                    this.envClientSecretPropertyName.toUpperCase()+ "," +
+                    this.envClientSecretPropertyName + ")"
+                );
+            }else{
+                LogUtil.info("No client secret in environment. xml secret will be used.", this);
+                this.clientSecret = clientSecret;
+            }
+        }else{
+            LogUtil.info("The client secret in environment will be used. XML secret will be ignored.", this);
+        }
+    }
 
     public String getTokenEndpoint() { return tokenEndpoint; }
     public void setTokenEndpoint(String tokenEndpoint) { this.tokenEndpoint = tokenEndpoint; }

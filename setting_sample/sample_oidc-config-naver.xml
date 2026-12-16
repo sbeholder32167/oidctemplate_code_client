@@ -1,46 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.0.xsd">
+       xmlns:util="http://www.springframework.org/schema/util"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.0.xsd
+                           http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util-4.0.xsd">
 
-    <!-- OIDC Client Config Bean -->
-    <bean id="OIDCClientConfig" class="io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig">
-        <property name="baseUrl" value="http://localhost:8080/Legacy" />
-        <property name="authUri" value="/account/oidc.do" />
-        <property name="redirectUri" value="/account/oidc_code.do" />
-        <property name="authSuccessUri" value="/main/index.do" />
-        <property name="authFailureUri" value="/account/error.do#error=auth" />
-        <property name="postLogoutUri" value="/account/login.do" />
-        <property name="logoutOutboundUri" value="/account/oidc_logout.do" />
-        <property name="logoutInboundUri" value="/account/logout.do" />
-        <property name="mainUri" value="/account/login.do" />
-        <property name="exceptionUri" value="/account/error.do#error=exception" />
-    </bean>
-
-    <!-- OIDC Provider Config Bean -->
-    <bean id="OIDCProviderConfig" class="io.github.sbeholder32167.oidctemplate.client.config.provider.impl.NaverProviderConfig">
-        <constructor-arg index="0" ref="OIDCClientConfig" />
-        <constructor-arg index="1" ref="restfulUtil" />
-        <property name="clientId" value="[Client-ID]" />
-        <property name="clientSecret" value="[Client-Secret]"/>
-        <property name="scope" value="openid"/>
-    </bean>
-
-    <!-- OIDC Naver Provider -->
-    <bean id="OIDCProvider" class="io.github.sbeholder32167.oidctemplate.client.provider.impl.NaverProvider">
-        <constructor-arg index="0" ref="OIDCProviderConfig" />
-        <constructor-arg index="1" ref="restfulUtil" />
-        <constructor-arg index="2" ref="OIDCRequestParameterStorage" />
-        <property name="defaultAccessTokenDurationSec" value="300" />
-        <property name="defaultRefreshTokenDurationSec" value="1800" />
-    </bean>
+    <util:list id="excludeSessionCheckEndpoints" value-type="java.lang.String">
+        <value>/css/**</value>
+        <value>/js/**</value>
+        <value>/images/**</value>
+    </util:list>
 
     <!-- OIDC Login/Logout Adapters : CUSTOMIZING AREA -->
     <bean id="clientLoginAdapter" class="com.legacy.adapter.LegacyLoginAdapterImpl"/>
     <bean id="clientLogoutAdapter" class="com.legacy.adapter.LegacyLogoutAdapterImpl"/>
     <!-- Must be implemented for specification Naver Tokens. -->
     <bean id="clientAuthConvertAdapter" class="com.legacy.adapter.LegacyAuthConvertAdapterNaverImpl"/>
-    <bean id="OIDCExceptionHandler" class="com.legacy.adapter.LegacyOIDCExceptionHandlerImpl" />
+    <bean id="oidcExceptionHandler" class="com.legacy.adapter.LegacyOIDCExceptionHandlerImpl" />
     <bean id="clientLegacySessionAdapter" class="com.legacy.adapter.LegacySessionAdapterImpl" />
 
+    <!-- OIDC Client Config Bean -->
+    <bean id="oidcClientConfig" class="io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig">
+        <property name="baseUrl" value="http://localhost:8080/Legacy" />
+        <property name="authUri" value="/account/oidc.do" />
+        <property name="redirectUri" value="/account/oidc_code.do" />
+        <property name="authSuccessUri" value="/main/index.do" />
+        <property name="authFailureUri" value="/account/error.do" />
+        <property name="postLogoutUri" value="/account/login.do" />
+        <property name="logoutOutboundUri" value="/account/oidc_logout.do" />
+        <property name="logoutInboundUri" value="/account/logout.do" />
+        <property name="mainUri" value="/main/index.do" />
+        <property name="exceptionUri" value="/account/error.do" />
+    </bean>
+
+    <!-- OIDC Provider Config Bean -->
+    <bean id="oidcProviderConfig" class="io.github.sbeholder32167.oidctemplate.client.config.provider.impl.NaverProviderConfig">
+        <constructor-arg index="0" ref="oidcClientConfig" />
+        <constructor-arg index="1" ref="restfulUtil" />
+        <property name="clientId" value="[Client-ID]" />
+        <!-- Client Secret Property Name (Upper case : OS Environment) -->
+        <!-- <property name="envClientSecretPropertyName" value="oidc_client_secret" /> -->
+        <!-- You can set client secret using XML property -->
+        <!-- <property name="clientSecret" value="[ClientSecret]"/> -->
+        <property name="scope" value="openid"/>
+    </bean>
+
+    <!-- load Core Configuration : with or without Spring security. -->
+    <!-- reference : sample_oidc-config.xml -->
 </beans>

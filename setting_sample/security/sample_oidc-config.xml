@@ -14,159 +14,67 @@
 <!-- OIDC Template Code 설정 Sample XML (Spring Security 사용 시 - Spring Security 설정 분리) -->
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.0.xsd">
+       xmlns:util="http://www.springframework.org/schema/util"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.0.xsd
+                           http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util-4.0.xsd">
 
-    <!-- OIDC Client Config Bean : CUSTOMIZING -->
-    <bean id="OIDCClientConfig" class="io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig">
-        <property name="baseUrl" value="http://localhost:8080/Legacy" />
-        <property name="authUri" value="/account/oidc.do" />
-        <property name="redirectUri" value="/account/oidc_code.do" />
-        <property name="authSuccessUri" value="/main/index.do" />
-        <property name="authFailureUri" value="/account/error.do#error=auth" />
-        <property name="postLogoutUri" value="/account/login.do" />
-        <property name="logoutOutboundUri" value="/account/oidc_logout.do" />
-        <property name="logoutInboundUri" value="/account/logout.do" />
-        <property name="mainUri" value="/account/login.do" />
-        <property name="exceptionUri" value="/account/error.do#error=exception" />
-    </bean>
-
-    <!-- OIDC Provider Config Bean : CUSTOMIZING -->
-    <bean id="OIDCProviderConfig" class="io.github.sbeholder32167.oidctemplate.client.config.provider.impl.KeycloakProviderConfig">
-        <constructor-arg index="0" ref="OIDCClientConfig" />
-        <constructor-arg index="1" ref="restfulUtil" />
-        <constructor-arg index="2" value="https://[keycloak-idp-host:port]" />
-        <constructor-arg index="3" value="[Realm-Name]" />
-        <property name="clientId" value="[Client-ID]" />
-        <property name="clientSecret" value="[Client-Secret]"/>
-        <property name="scope" value="openid profile email"/>
-    </bean>
-
-    <!-- OIDC Request Parameter Storage -->
-    <bean id="OIDCRequestParameterStorage" class="io.github.sbeholder32167.oidctemplate.client.session.storage.impl.LocalMemoryAuthParameterStorage" />
-    <!-- OIDC Keycloak Provider -->
-    <bean id="OIDCProvider" class="io.github.sbeholder32167.oidctemplate.client.provider.impl.KeycloakProvider">
-        <constructor-arg index="0" ref="OIDCProviderConfig" />
-        <constructor-arg index="1" ref="restfulUtil" />
-        <constructor-arg index="2" ref="OIDCRequestParameterStorage" />
-        <property name="defaultAccessTokenDurationSec" value="300" />
-        <property name="defaultRefreshTokenDurationSec" value="1800" />
-    </bean>
-
-    <!-- OIDC Session Duplicate Policy -->
-    <bean id="OIDCSessionDuplicatePolicy" class="io.github.sbeholder32167.oidctemplate.client.session.duplicatepolicy.impl.MaxDenySessionDuplicatePolicy">
-        <property name="maxSessionCnt" value="1" />
-    </bean>
-    <!--
-    <bean id="OIDCSessionDuplicatePolicy" class="io.github.sbeholder32167.oidctemplate.session.duplicatepolicy.impl.OneAllowSessionDuplicatePolicy" />
-    -->
-
-    <!-- OIDC Auto Token Checker -->
-    <bean id="OIDCAutoTokenChecker" class="io.github.sbeholder32167.oidctemplate.client.session.refresh.impl.AccessTokenAutoTokenChecker" />
-    <!-- <bean id="OIDCAutoTokenChecker" class="io.github.sbeholder32167.oidctemplate.session.refresh.impl.RefreshTokenAutoTokenChecker" /> -->
-    <!-- OIDC Session Repository -->
-    <bean id="OIDCSessionRepository" class="io.github.sbeholder32167.oidctemplate.client.session.repository.impl.LocalMapSessionRepository" />
-    <!-- OIDC Session Registry -->
-    <bean id="OIDCSessionRegistry" class="io.github.sbeholder32167.oidctemplate.client.session.registry.impl.LocalMapSessionRegistry">
-        <constructor-arg index="0" ref="OIDCSessionRepository"/>
-    </bean>
-
-    <!-- OIDC Session Manager -->
-    <bean id="OIDCSessionManager" class="io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionManager" >
-        <constructor-arg index="0" ref="OIDCProvider" />
-        <constructor-arg index="1" ref="OIDCSessionRegistry" />
-        <constructor-arg index="2" ref="OIDCRequestParameterStorage" />
-        <constructor-arg index="3" ref="clientLegacySessionAdapter" />
-        <property name="sessionDuplicatePolicy" ref="OIDCSessionDuplicatePolicy" />
-        <property name="timeoutSec" value="1800" />
-        <property name="idpSessionTimeoutSec" value="1800" />
-        <property name="skewSec" value="60" />
-        <property name="autoTokenChecker" ref="OIDCAutoTokenChecker" />
-    </bean>
-
-    <!-- Restful Strategy for Restful Object -->
-    <!--
-    <bean id="allAllowRestStrategy" class="io.github.sbeholder32167.oidctemplate.rest.strategy.AllAllowStrategy" />
-    -->
-    <bean id="normalRestStrategy" class="io.github.sbeholder32167.oidctemplate.rest.strategy.NormalStrategy" />
-    <!-- Rest Object -->
-    <bean id="restfulUtil" class="io.github.sbeholder32167.oidctemplate.rest.RestfulUtil">
-        <!-- <constructor-arg index="0" ref="allAllowRestStrategy" /> -->
-        <constructor-arg index="0" ref="normalRestStrategy" />
-    </bean>
+    <util:list id="excludeSessionCheckEndpoints" value-type="java.lang.String">
+        <value>/css/**</value>
+        <value>/js/**</value>
+        <value>/images/**</value>
+        <!-- OIDC Authentication endpoints in Controller Type. -->
+        <value>/keycloak/oidc.do</value>
+        <value>/keycloak/oidc_code.do</value>
+        <value>/keycloak/logout.do</value>
+    </util:list>
 
     <!-- OIDC Login/Logout Adapters : CUSTOMIZING AREA -->
     <bean id="clientLoginAdapter" class="com.example.legacy.adapter.LegacyLoginAdapterImpl"/>
     <bean id="clientLogoutAdapter" class="com.example.legacy.adapter.LegacyLogoutAdapterImpl"/>
     <bean id="clientAuthConvertAdapter" class="com.example.legacy.adapter.LegacyAuthConvertAdapterImpl"/>
-    <bean id="OIDCExceptionHandler" class="com.example.legacy.adapter.LegacyOIDCExceptionHandlerImpl" />
+    <bean id="oidcExceptionHandler" class="com.example.legacy.adapter.LegacyOIDCExceptionHandlerImpl" />
     <bean id="clientLegacySessionAdapter" class="com.example.legacy.adapter.LegacySessionAdapterImpl" />
 
-    <!-- OIDC Authentication Success Handler -->
-    <bean id="OIDCAuthSuccessHandler" class="io.github.sbeholder32167.oidctemplate.client.security.OIDCAuthSuccessHandler">
-        <constructor-arg index="0" ref="OIDCClientConfig" />
-        <constructor-arg index="1" ref="OIDCSessionManager" />
-        <property name="clientLoginAdapter" ref="clientLoginAdapter" />
-    </bean>
-    <!-- OIDC Authentication Failure Handler -->
-    <bean id="OIDCAuthFailureHandler" class="io.github.sbeholder32167.oidctemplate.client.security.OIDCAuthFailureHandler" >
-        <constructor-arg index="0" ref="OIDCClientConfig" />
-        <property name="clientLoginAdapter" ref="clientLoginAdapter" />
+    <!-- OIDC Client Config Bean -->
+    <bean id="oidcClientConfig" class="io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig">
+        <property name="baseUrl" value="http://localhost:8080/Legacy" />
+        <property name="authUri" value="/account/oidc.do" />
+        <property name="redirectUri" value="/account/oidc_code.do" />
+        <property name="authSuccessUri" value="/main/index.do" />
+        <property name="authFailureUri" value="/account/error.do" />
+        <property name="postLogoutUri" value="/account/login.do" />
+        <property name="logoutOutboundUri" value="/account/oidc_logout.do" />
+        <property name="logoutInboundUri" value="/account/logout.do" />
+        <property name="mainUri" value="/main/index.do" />
+        <property name="exceptionUri" value="/account/error.do" />
     </bean>
 
-    <!-- OIDC Login Filter with Spring Security -->
-    <bean id="OIDCLoginFilter" class="io.github.sbeholder32167.oidctemplate.client.security.OIDCLoginFilter">
-        <constructor-arg index="0" ref="OIDCClientConfig" />
-        <constructor-arg index="1" ref="OIDCProvider" />
-        <property name="exceptionHandler" ref="OIDCExceptionHandler" />
-        <!-- inherited -->
-        <property name="authenticationManager" ref="authenticationManager" />
-        <property name="authenticationSuccessHandler" ref="OIDCAuthSuccessHandler"/>
-        <property name="authenticationFailureHandler" ref="OIDCAuthFailureHandler" />
+    <!-- OIDC Provider Config Bean -->
+    <bean id="oidcProviderConfig" class="io.github.sbeholder32167.oidctemplate.client.config.provider.impl.KeycloakProviderConfig">
+        <constructor-arg index="0" ref="oidcClientConfig" />
+        <constructor-arg index="1" ref="restfulUtil" />
+        <constructor-arg index="2" value="[https://keycloak-idp:8443(Keycloak Address)]" />
+        <constructor-arg index="3" value="[RealmName]" />
+        <property name="clientId" value="[ClientID]" />
+        <!-- Client Secret Property Name (Upper case : OS Environment) -->
+        <!-- <property name="envClientSecretPropertyName" value="oidc_client_secret" /> -->
+        <!-- You can set client secret using XML property -->
+        <!-- <property name="clientSecret" value="[ClientSecret]"/> -->
+        <property name="scope" value="openid profile email"/>
     </bean>
-    <!-- OIDC Provider -->
-    <bean id="OIDCAuthenticationProvider" class="io.github.sbeholder32167.oidctemplate.client.security.OIDCAuthenticationProvider">
-        <constructor-arg index="0" ref="OIDCProvider" />
-        <constructor-arg index="1" ref="clientAuthConvertAdapter" />
-        <constructor-arg index="2" ref="OIDCSessionManager" />
-    </bean>
-    <!-- OIDC Logout Filter -->
-    <bean id="OIDCLogoutFilter" class="io.github.sbeholder32167.oidctemplate.client.OIDCLogoutFilter">
-        <constructor-arg index="0" ref="OIDCClientConfig" />
-        <constructor-arg index="1" ref="OIDCProvider" />
-        <constructor-arg index="2" ref="OIDCSessionManager" />
-        <constructor-arg index="3" ref="clientLogoutAdapter" />
-        <property name="exceptionHandler" ref="OIDCExceptionHandler" />
-    </bean>
-    <!-- OIDC Session Filter -->
-    <bean id="OIDCSessionFilter" class="io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionFilter">
-        <constructor-arg index="0" ref="OIDCClientConfig" />
-        <constructor-arg index="1" ref="OIDCSessionManager" />
-        <constructor-arg index="2" ref="OIDCRequestParameterStorage" />
-        <constructor-arg index="3">
-            <list value-type="java.lang.String">
-                <value>/css/**</value>
-                <value>/js/**</value>
-                <value>/images/**</value>
-                <value>/account/login.do</value>
-                <value>/account/oidc.do</value>
-                <value>/account/oidc_code.do</value>
-                <!-- Controller type endpoints to use authenticate.-->
-                <value>/keycloak/oidc.do</value>
-                <value>/keycloak/oidc_code.do</value>
-                <value>/keycloak/logout.do</value>
-            </list>
-        </constructor-arg>
-    </bean>
+
+    <!-- load Core Configuration : with Spring security. -->
+    <bean class="io.github.sbeholder32167.oidctemplate.client.security.OIDCCoreConfig" />
 
     <!-- for Egov Security Tag -->
     <!--
     <bean id="oidcFilterInjector" class="io.github.sbeholder32167.oidctemplate.egov.OIDCFilterInjector">
-        <constructor-arg index="0" ref="OIDCLoginFilter" />
-        <constructor-arg index="1" ref="OIDCLogoutFilter" />
-        <constructor-arg index="2" ref="OIDCSessionFilter" />
+        <constructor-arg index="0" ref="oidcLoginFilter" />
+        <constructor-arg index="1" ref="oidcLogoutFilter" />
+        <constructor-arg index="2" ref="oidcSessionFilter" />
     </bean>
     <bean id="oidcProviderInjector" class="io.github.sbeholder32167.oidctemplate.egov.OIDCProviderInjector">
-        <constructor-arg index="0" ref="OIDCAuthenticationProvider" />
+        <constructor-arg index="0" ref="oidcAuthenticationProvider" />
     </bean>
     -->
 </beans>

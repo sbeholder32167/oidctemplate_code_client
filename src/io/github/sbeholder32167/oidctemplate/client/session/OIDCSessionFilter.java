@@ -33,7 +33,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * OIDC Session Maintenance Filter.<br>
+ * OIDC Session Filter.<br>
  *
  * <p>OIDC Session이 존재할 경우 세션 Timeout을 연장시켜주며, <br>
  * OIDC Session이 삭제되거나 만료될 경우 WAS Session의 상태를 무효처리 해준다.<br>
@@ -41,8 +41,10 @@ import java.util.Set;
  * OIDC Filter로 기능을 합치려 했으나, SRP를 고려하여 따로 작성함.<br>
  * OIDC Session Interceptor의 기능을 그대로 수행.<br/></p>
  *
+ * v1.0.1  exclude URI 동작 개선.  2026-12-16 <br/>
+ *
  * @author sbeholder6684
- * @version 1.0.0
+ * @version 1.0.1
  * @since 2026-12-09
  */
 //-- XML Bean 등록.
@@ -61,6 +63,10 @@ public class OIDCSessionFilter extends OncePerRequestFilter {
         this.oidcSessionManager = oidcSessionManager;
         this.oidcClientConfig = oidcClientConfig;
         this.requestParameterStorage = requestParameterStorage;
+        this.exactPathSet.add(this.oidcClientConfig.getAuthUri());
+        this.exactPathSet.add(this.oidcClientConfig.getRedirectUri());
+        this.exactPathSet.add(this.oidcClientConfig.getMainUri());
+        this.exactPathSet.add(this.oidcClientConfig.getExceptionUri());
         for (String excludePath : excludePathLst){
             if (excludePath.contains("*")){
                 this.asteriskPathSet.add(excludePath.trim());
@@ -88,12 +94,6 @@ public class OIDCSessionFilter extends OncePerRequestFilter {
                 if (session != null) {
                     LogUtil.info("session lived :" + session.getId(), this);
                 }
-                filterChain.doFilter(request, response);
-                return;
-            }
-            //-- access main or exception page.
-            if (checkIfMainPage(request)) {
-                LogUtil.info("Main or Exception page. Ignored.", this);
                 filterChain.doFilter(request, response);
                 return;
             }
@@ -129,11 +129,6 @@ public class OIDCSessionFilter extends OncePerRequestFilter {
         if (session != null){
             session.invalidate();
         }
-    }
-
-    private boolean checkIfMainPage(HttpServletRequest request){
-        final String uriPath = this.extractURI(request);
-        return uriPath.contains(this.oidcClientConfig.getMainUri()) || uriPath.contains(this.oidcClientConfig.getExceptionUri());
     }
 
     private boolean isExcludePath(HttpServletRequest request){
