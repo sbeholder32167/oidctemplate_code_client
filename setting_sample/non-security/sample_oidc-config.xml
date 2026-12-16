@@ -66,31 +66,30 @@
     <!-- load Core Configuration : without Spring security. -->
     <bean class="io.github.sbeholder32167.oidctemplate.client.nonsecurity.OIDCCoreConfig" />
 
-    <!-- OIDC Authentication Filter -->
     <!--
         must be added to web.xml
           <filter>
-            <filter-name>OIDCLoginFilter</filter-name>
+            <filter-name>oidcLoginFilter</filter-name>
             <filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
           </filter>
           <filter-mapping>
-            <filter-name>OIDCLoginFilter</filter-name>
+            <filter-name>oidcLoginFilter</filter-name>
             <url-pattern>/*</url-pattern>
           </filter-mapping>
           <filter>
-            <filter-name>OIDCLogoutFilter</filter-name>
+            <filter-name>oidcLogoutFilter</filter-name>
             <filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
           </filter>
           <filter-mapping>
-            <filter-name>OIDCLogoutFilter</filter-name>
+            <filter-name>oidcLogoutFilter</filter-name>
             <url-pattern>/*</url-pattern>
           </filter-mapping>
           <filter>
-            <filter-name>OIDCSessionFilter</filter-name>
+            <filter-name>oidcSessionFilter</filter-name>
             <filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
           </filter>
           <filter-mapping>
-            <filter-name>OIDCSessionFilter</filter-name>
+            <filter-name>oidcSessionFilter</filter-name>
             <url-pattern>/*</url-pattern>
           </filter-mapping>
     -->

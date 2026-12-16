@@ -169,7 +169,7 @@ public class OIDCCoreConfig {
     public OIDCLoginFilter oidcLoginFilter(@Qualifier("oidcClientConfig")OIDCClientConfig oidcClientConfig,
                                            @Qualifier("oidcProvider")OIDCProvider oidcProvider,
                                            @Qualifier("oidcExceptionHandler")ClientOIDCExceptionAdapter clientOIDCExceptionAdapter,
-                                           AuthenticationManager authenticationManager,
+                                           @Qualifier("org.springframework.security.authenticationManager")AuthenticationManager authenticationManager,
                                            @Qualifier("oidcAuthSuccessHandler")OIDCAuthSuccessHandler oidcAuthSuccessHandler,
                                            @Qualifier("oidcAuthFailureHandler")OIDCAuthFailureHandler oidcAuthFailureHandler){
         OIDCLoginFilter oidcLoginFilter = new OIDCLoginFilter(oidcClientConfig, oidcProvider);
@@ -202,10 +202,11 @@ public class OIDCCoreConfig {
     public OIDCSessionFilter oidcSessionFilter(@Qualifier("oidcClientConfig")OIDCClientConfig oidcClientConfig,
                                                @Qualifier("oidcSessionManager")OIDCSessionManager oidcSessionManager,
                                                @Qualifier("oidcAuthParameterStorage") OIDCAuthParameterStorage oidcAuthParameterStorage,
-                                               @Qualifier("excludeSessionCheckEndpoints") List<?> excludeSessionURIList){
+                                               @Qualifier("excludeSessionCheckEndpoints") Object excludeSessionURIList){
         //-- unable to receive string list.
         List<String> lst = new ArrayList<String>();
-        for (Object o : excludeSessionURIList){
+        List<?> tLst = (List<?>)excludeSessionURIList;
+        for (Object o : tLst){
             if (o instanceof String){
                 lst.add(String.valueOf(o));
             }
