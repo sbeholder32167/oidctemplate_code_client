@@ -31,9 +31,9 @@
     <!-- OIDC Login/Logout Adapter : CUSTOMIZING AREA -->
     <bean id="clientLoginAdapter" class="com.example.legacy.adapter.LegacyLoginAdapterImpl"/>
     <bean id="clientLogoutAdapter" class="com.example.legacy.adapter.LegacyLogoutAdapterImpl"/>
-    <bean id="clientLegacySessionAdapter" class="com.example.legacy.adapter.LegacySessionAdapterImpl"/>
     <bean id="clientAuthConvertAdapter" class="com.example.legacy.adapter.LegacyAuthConvertAdapterImpl"/>
     <bean id="oidcExceptionHandler" class="com.example.legacy.adapter.LegacyOIDCExceptionHandlerImpl" />
+    <bean id="clientLegacySessionAdapter" class="com.example.legacy.adapter.LegacySessionAdapterImpl"/>
 
     <!-- OIDC Client Config Bean -->
     <bean id="oidcClientConfig" class="io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig">

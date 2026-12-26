@@ -21,8 +21,9 @@ import io.github.sbeholder32167.oidctemplate.client.tokens.OIDCTokens;
 import io.github.sbeholder32167.oidctemplate.client.session.duplicatepolicy.OIDCSessionDuplicatePolicy;
 import io.github.sbeholder32167.oidctemplate.client.session.registry.OIDCSessionRegistry;
 import io.github.sbeholder32167.oidctemplate.client.session.storage.OIDCAuthParameterStorage;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
-import io.github.sbeholder32167.oidctemplate.util.OIDCUtil;
+import io.github.sbeholder32167.oidctemplate.core.exception.NoWasSessionException;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.OIDCUtil;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -39,7 +40,7 @@ import javax.servlet.http.HttpServletResponse;
  * @version 1.0.0
  * @since 2026-06-21
  */
-//-- XML Bean 등록
+//-- set in OIDCCommonConfig.
 public class OIDCSessionManager {
     private final OIDCProvider oidcProvider;
     private final OIDCSessionRegistry oidcSessionRegistry;
@@ -151,7 +152,7 @@ public class OIDCSessionManager {
      * @param request 서블릿 요청 객체
      * @param response 서블릿 응답 객체
      * @param sid SID Claim 값
-     * @param isNow 즉시 적용 여부를 설정. true일 경우 바로 OIDC 세션을 삭제, false일 경우 Interceptor에서 lazy 삭제.
+     * @param isNow 즉시 적용 여부를 설정. true일 경우 바로 OIDC 세션을 삭제, false일 경우 OIDC Session Filter에서 lazy 삭제.
      * @throws NoWasSessionException 서블릿 세션 무력화 중, 서블릿 세션을 찾지 못했을 때 발생
      */
     public synchronized void expireSession(HttpServletRequest request, HttpServletResponse response,

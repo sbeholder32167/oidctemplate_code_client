@@ -10,19 +10,20 @@
  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  See the License for the specific language governing permissions and limitations under the License.
  */
-package io.github.sbeholder32167.oidctemplate.util;
+package io.github.sbeholder32167.oidctemplate.core.util;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.exceptions.JWTDecodeException;
 import com.auth0.jwt.interfaces.Claim;
-import io.github.sbeholder32167.oidctemplate.OIDCConstants;
+import io.github.sbeholder32167.oidctemplate.core.OIDCConstants;
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLogoutAdapter;
 import io.github.sbeholder32167.oidctemplate.client.exception.*;
 import io.github.sbeholder32167.oidctemplate.client.config.provider.OIDCProviderConfig;
 import io.github.sbeholder32167.oidctemplate.client.OIDCTokenTransferObject;
 import io.github.sbeholder32167.oidctemplate.client.tokens.OIDCTokens;
 import io.github.sbeholder32167.oidctemplate.client.provider.OIDCProvider;
-import io.github.sbeholder32167.oidctemplate.rest.RestfulUtil;
+import io.github.sbeholder32167.oidctemplate.core.exception.NoWasSessionException;
+import io.github.sbeholder32167.oidctemplate.core.rest.RestfulUtil;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSession;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionManager;
 import org.springframework.http.*;
@@ -356,7 +357,9 @@ public class OIDCUtil {
     }
 
     /**
-     * 주어진 서블릿 요청에서 해당 Cookie Key의 값을 추출한다
+     * 주어진 서블릿 요청에서 해당 Cookie Key의 값을 추출한다.<br/>
+     * 주의 : JSESSIONID Cookie의 값을 읽는 것은 현재 WAS Session ID와 다를 수 있다.
+     * Cookie는 Set-Cookie가 포함된 Response가 브라우저로 전달되어야 값이 갱신된다.<br/>
      * @param request 서블릿 요청 객체
      * @param cookieKey Cookie Key 문자열
      * @return 없을 경우 빈칸을 리턴한다.

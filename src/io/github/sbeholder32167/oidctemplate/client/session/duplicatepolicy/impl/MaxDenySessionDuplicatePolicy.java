@@ -13,10 +13,9 @@
 package io.github.sbeholder32167.oidctemplate.client.session.duplicatepolicy.impl;
 
 import io.github.sbeholder32167.oidctemplate.client.exception.OIDCSessionDuplicateException;
-import io.github.sbeholder32167.oidctemplate.client.exception.OIDCSessionException;
 import io.github.sbeholder32167.oidctemplate.client.session.duplicatepolicy.OIDCSessionDuplicatePolicy;
 import io.github.sbeholder32167.oidctemplate.client.session.registry.OIDCSessionRegistry;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
 
 /**
  * 정해진 최대 세션수까지만 세션 등록을 허용하는 세션 중복 정책 구현 Class.<br>
@@ -28,7 +27,7 @@ import io.github.sbeholder32167.oidctemplate.util.LogUtil;
  * @version 1.0.0
  * @since 2026-07-09
  */
-//-- XML Bean 등록
+//-- set in OIDCCommonConfig.
 public class MaxDenySessionDuplicatePolicy implements OIDCSessionDuplicatePolicy {
     /**
      * OIDC 세션 중복 시 최대 허용 갯수

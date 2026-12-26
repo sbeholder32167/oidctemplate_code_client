@@ -20,10 +20,13 @@ import io.github.sbeholder32167.oidctemplate.client.adapter.ClientOIDCExceptionA
 import io.github.sbeholder32167.oidctemplate.client.OIDCDataTransferObject;
 import io.github.sbeholder32167.oidctemplate.client.OIDCTokenTransferObject;
 import io.github.sbeholder32167.oidctemplate.client.provider.OIDCProvider;
+import io.github.sbeholder32167.oidctemplate.client.rotator.WasSessionIdRotator;
+import io.github.sbeholder32167.oidctemplate.client.rotator.impl.DefaultWasSessionIdRotator;
 import io.github.sbeholder32167.oidctemplate.client.tokens.OIDCTokens;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionManager;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
-import io.github.sbeholder32167.oidctemplate.util.OIDCUtil;
+import io.github.sbeholder32167.oidctemplate.core.exception.OIDCException;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.OIDCUtil;
 import org.springframework.web.filter.GenericFilterBean;
 
 import javax.servlet.*;
@@ -39,13 +42,14 @@ import java.io.IOException;
  * web.xml에 org.springframework.web.filter.DelegatingFilterProxy를 적용한 후<br>
  * Bean으로 등록하여 사용<br></p>
  *
- * v1.1.0 Client Config 적용  2026-12-09<br/>
+ * 2026-12-09 v1.1.0 Client Config 적용<br/>
+ * 2026-12-26 v1.2.0 WAS Session ID 변경 기능 적용.<br/>
  *
  * @author sbeholder6684
- * @version 1.1.0
+ * @version 1.2.0
  * @since 2026-07-12
  */
-//-- XML Bean 등록
+//-- set in OIDCCoreConfig.
 public class OIDCLoginFilter extends GenericFilterBean {
     private final String entryUri;
     private final String redirectUri;
@@ -53,7 +57,6 @@ public class OIDCLoginFilter extends GenericFilterBean {
     private final ClientAuthConvertAdapter authConvertAdapter;
     private final ClientLegacySessionAdapter clientLegacySessionAdapter;
     private final OIDCSessionManager oidcSessionManager;
-    private ClientOIDCExceptionAdapter exceptionHandler;
     private final OIDCAuthSuccessHandler successHandler;
     private final OIDCAuthFailureHandler failureHandler;
 
@@ -72,15 +75,22 @@ public class OIDCLoginFilter extends GenericFilterBean {
         this.clientLegacySessionAdapter = clientLegacySessionAdapter;
         this.oidcSessionManager = oidcSessionManager;
     }
+
+    private ClientOIDCExceptionAdapter exceptionHandler;
     public void setExceptionHandler(final ClientOIDCExceptionAdapter exceptionHandler){
         this.exceptionHandler = exceptionHandler;
+    }
+
+    private WasSessionIdRotator wasSessionIdRotator = new DefaultWasSessionIdRotator();
+    public void setWasSessionIdRotator(WasSessionIdRotator wasSessionIdRotator){
+        this.wasSessionIdRotator = wasSessionIdRotator;
     }
 
     @Override
     public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain) throws IOException, ServletException {
         HttpServletRequest request = (HttpServletRequest) req;
         HttpServletResponse response = (HttpServletResponse) res;
-        if (!requiresAuthentication(request)) {
+        if (!this.requiresAuthentication(request)) {
             chain.doFilter(request, response);
             return;
         }
@@ -136,6 +146,10 @@ public class OIDCLoginFilter extends GenericFilterBean {
      * @throws IOException OIDC 인증 페이지 Redirect 실패 시 발생
      */
     private OIDCAuthObj attemptAuthentication(HttpServletRequest request, HttpServletResponse response) throws OIDCException, IOException {
+        //-- ensure Was Session.
+        if(request.getSession(false) == null){
+            request.getSession(true);
+        }
         final String requestURI = request.getRequestURI();
         //-- Entry Logic
         if (requestURI.contains(this.entryUri)) {
@@ -155,15 +169,9 @@ public class OIDCLoginFilter extends GenericFilterBean {
                 LogUtil.error(acfe.getLocalizedMessage(), this);
                 throw acfe;
             }
-            //-- Session refresh section.(if required)
+            //-- Session refresh section.
             //-- set Servlet request Session ID after refresh.
-            String sessionId;
-            try {
-                sessionId = OIDCUtil.extractSessionId(request);
-            } catch (NoWasSessionException e) {
-                LogUtil.error(e.getLocalizedMessage(), this);
-                throw e;
-            }
+            String sessionId = this.wasSessionIdRotator.changeWasSessionId(request);
             dto.setSessionId(sessionId);
             OIDCTokenTransferObject tto;
             try {

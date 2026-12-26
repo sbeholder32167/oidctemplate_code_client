@@ -16,7 +16,7 @@ import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLoginAdapter;
 import io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig;
 import io.github.sbeholder32167.oidctemplate.client.exception.OIDCAuthenticationException;
 import io.github.sbeholder32167.oidctemplate.client.exception.OIDCSessionDuplicateException;
-import io.github.sbeholder32167.oidctemplate.client.exception.OIDCException;
+import io.github.sbeholder32167.oidctemplate.core.exception.OIDCException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler;
 import org.springframework.security.web.authentication.session.SessionAuthenticationException;
@@ -40,7 +40,7 @@ import java.io.IOException;
  * @version 1.1.0
  * @since 2026-07-13
  */
-//-- XML Bean 등록
+//-- set in OIDCCoreConfig.
 public class OIDCAuthFailureHandler extends SimpleUrlAuthenticationFailureHandler {
     public OIDCAuthFailureHandler(final OIDCClientConfig oidcClientConfig){
         super(oidcClientConfig.getAuthFailureUri());

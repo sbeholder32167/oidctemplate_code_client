@@ -10,18 +10,17 @@
  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  See the License for the specific language governing permissions and limitations under the License.
  */
-package io.github.sbeholder32167.oidctemplate.util;
+package io.github.sbeholder32167.oidctemplate.core.util;
 
 import com.auth0.jwt.interfaces.Claim;
 import io.github.sbeholder32167.oidctemplate.client.config.provider.OIDCProviderConfig;
 import io.github.sbeholder32167.oidctemplate.client.tokens.OIDCTokens;
-import io.github.sbeholder32167.oidctemplate.rest.RestfulUtil;
+import io.github.sbeholder32167.oidctemplate.core.rest.RestfulUtil;
 import org.springframework.http.*;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * Keycloak IDP 전용 Utility 메서드 모음.<br>

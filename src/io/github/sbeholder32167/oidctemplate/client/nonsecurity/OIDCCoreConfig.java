@@ -16,6 +16,7 @@ import io.github.sbeholder32167.oidctemplate.client.OIDCCommonConfig;
 import io.github.sbeholder32167.oidctemplate.client.adapter.*;
 import io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig;
 import io.github.sbeholder32167.oidctemplate.client.provider.OIDCProvider;
+import io.github.sbeholder32167.oidctemplate.client.rotator.WasSessionIdRotator;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionManager;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
@@ -29,10 +30,11 @@ import org.springframework.context.annotation.Import;
  * 사용자 Customizing Bean을 제외한 모든 bean들의 등록 처리 수행.<br/>
  * </p>
  *
- * v1.1.0 공통 Bean 분리.  2026-12-19
+ * 2026-12-19 v1.1.0 공통 Bean 분리.
+ * 2026-12-26 v1.1.1 OIDC Login Filter에 WasSessionIdRotator 적용.
  *
  * @author sbeholder6684
- * @version 1.1.0
+ * @version 1.1.1
  * @since 2026-12-13
  */
 @Configuration(value="oidcTemplateCodeCoreConfig")
@@ -64,7 +66,8 @@ public class OIDCCoreConfig{
                                            @Qualifier("clientLegacySessionAdapter")ClientLegacySessionAdapter clientLegacySessionAdapter,
                                            @Qualifier("oidcAuthSuccessHandler") OIDCAuthSuccessHandler oidcAuthSuccessHandler,
                                            @Qualifier("oidcAuthFailureHandler") OIDCAuthFailureHandler oidcAuthFailureHandler,
-                                           @Qualifier("oidcExceptionHandler")ClientOIDCExceptionAdapter clientOIDCExceptionAdapter){
+                                           @Qualifier("oidcExceptionHandler")ClientOIDCExceptionAdapter clientOIDCExceptionAdapter,
+                                           @Qualifier("wasSessionIdRotator")WasSessionIdRotator wasSessionIdRotator){
         OIDCLoginFilter oidcLoginFilter = new OIDCLoginFilter(oidcClientConfig,
                                                               oidcProvider,
                                                               oidcSessionManager,
@@ -73,6 +76,7 @@ public class OIDCCoreConfig{
                                                               oidcAuthSuccessHandler,
                                                               oidcAuthFailureHandler);
         oidcLoginFilter.setExceptionHandler(clientOIDCExceptionAdapter);
+        oidcLoginFilter.setWasSessionIdRotator(wasSessionIdRotator);
         return oidcLoginFilter;
     }
 }

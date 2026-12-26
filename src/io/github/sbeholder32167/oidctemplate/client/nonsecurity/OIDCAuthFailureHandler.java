@@ -14,7 +14,7 @@ package io.github.sbeholder32167.oidctemplate.client.nonsecurity;
 
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLoginAdapter;
 import io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig;
-import io.github.sbeholder32167.oidctemplate.client.exception.OIDCException;
+import io.github.sbeholder32167.oidctemplate.core.exception.OIDCException;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -34,7 +34,7 @@ import java.io.IOException;
  * @version 1.1.0
  * @since 2026-06-29
  */
-//-- XML Bean 등록
+//-- set in OIDCCoreConfig.
 public class OIDCAuthFailureHandler {
     private final String failureUri;
     public OIDCAuthFailureHandler(final OIDCClientConfig oidcClientConfig){

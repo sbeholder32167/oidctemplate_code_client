@@ -13,7 +13,7 @@
 package io.github.sbeholder32167.oidctemplate.client.provider.impl;
 
 import com.auth0.jwt.interfaces.Claim;
-import io.github.sbeholder32167.oidctemplate.OIDCConstants;
+import io.github.sbeholder32167.oidctemplate.core.OIDCConstants;
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLogoutAdapter;
 import io.github.sbeholder32167.oidctemplate.client.config.provider.OIDCProviderConfig;
 import io.github.sbeholder32167.oidctemplate.client.exception.*;
@@ -21,14 +21,17 @@ import io.github.sbeholder32167.oidctemplate.client.session.OIDCSession;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionManager;
 import io.github.sbeholder32167.oidctemplate.client.tokens.OIDCTokens;
 import io.github.sbeholder32167.oidctemplate.client.tokens.impl.KeycloakTokens;
-import io.github.sbeholder32167.oidctemplate.verify.*;
+import io.github.sbeholder32167.oidctemplate.core.exception.JWKSException;
+import io.github.sbeholder32167.oidctemplate.core.exception.NoWasSessionException;
+import io.github.sbeholder32167.oidctemplate.core.verify.RSAJWKSVerifier;
+import io.github.sbeholder32167.oidctemplate.core.verify.TokenVerifier;
 import io.github.sbeholder32167.oidctemplate.client.*;
 import io.github.sbeholder32167.oidctemplate.client.provider.AbstractOIDCProvider;
-import io.github.sbeholder32167.oidctemplate.rest.RestfulUtil;
+import io.github.sbeholder32167.oidctemplate.core.rest.RestfulUtil;
 import io.github.sbeholder32167.oidctemplate.client.session.storage.OIDCAuthParameterStorage;
-import io.github.sbeholder32167.oidctemplate.util.KeycloakUtil;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
-import io.github.sbeholder32167.oidctemplate.util.OIDCUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.KeycloakUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.OIDCUtil;
 import org.springframework.http.HttpMethod;
 
 import javax.servlet.http.HttpServletRequest;
@@ -48,7 +51,7 @@ import java.util.UUID;
  * @version 1.0.0
  * @since 2026-06-28
  */
-//-- XML Bean 등록
+//-- set in OIDCCommonConfig.
 public class KeycloakProvider extends AbstractOIDCProvider {
     public KeycloakProvider(final OIDCProviderConfig config, final RestfulUtil restfulUtil,
                             final OIDCAuthParameterStorage oidcAuthParameterStorage){

@@ -19,7 +19,7 @@ import io.github.sbeholder32167.oidctemplate.client.adapter.ClientOIDCExceptionA
 import io.github.sbeholder32167.oidctemplate.client.exception.OIDCLogoutException;
 import io.github.sbeholder32167.oidctemplate.client.provider.OIDCProvider;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionManager;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import javax.servlet.FilterChain;
@@ -41,7 +41,7 @@ import java.io.IOException;
  * @version 1.1.0
  * @since 2026-07-13
  */
-//-- XML Bean 등록
+//-- set in OIDCCommonConfig.
 public class OIDCLogoutFilter extends OncePerRequestFilter {
     private final OIDCClientConfig oidcClientConfig;
     private final OIDCProvider oidcProvider;

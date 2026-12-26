@@ -10,7 +10,7 @@
  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  See the License for the specific language governing permissions and limitations under the License.
  */
-package io.github.sbeholder32167.oidctemplate.client.exception;
+package io.github.sbeholder32167.oidctemplate.core.exception;
 
 /**
  * OIDC Template Code 관련 예외 Class.<br>

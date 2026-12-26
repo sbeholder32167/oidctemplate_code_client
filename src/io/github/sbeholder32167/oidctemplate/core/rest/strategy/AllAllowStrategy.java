@@ -10,9 +10,9 @@
  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  See the License for the specific language governing permissions and limitations under the License.
  */
-package io.github.sbeholder32167.oidctemplate.rest.strategy;
+package io.github.sbeholder32167.oidctemplate.core.rest.strategy;
 
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 
@@ -34,7 +34,8 @@ import java.security.cert.X509Certificate;
  * @version 1.0.0
  * @since 2026-05-30
  */
-public class AllAllowStrategy extends NormalStrategy{
+//-- set in OIDCCommonConfig.
+public class AllAllowStrategy extends NormalStrategy {
     public AllAllowStrategy(){
         LogUtil.error("==================================================================", this);
         LogUtil.error(" WARNING: AllAllowStrategy (SSL Unverified) is currently ACTIVE!", this);

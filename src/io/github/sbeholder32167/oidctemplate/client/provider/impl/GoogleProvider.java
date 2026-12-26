@@ -12,7 +12,7 @@
  */
 package io.github.sbeholder32167.oidctemplate.client.provider.impl;
 
-import io.github.sbeholder32167.oidctemplate.OIDCConstants;
+import io.github.sbeholder32167.oidctemplate.core.OIDCConstants;
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLogoutAdapter;
 import io.github.sbeholder32167.oidctemplate.client.config.provider.OIDCProviderConfig;
 import io.github.sbeholder32167.oidctemplate.client.OIDCDataTransferObject;
@@ -24,10 +24,13 @@ import io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionManager;
 import io.github.sbeholder32167.oidctemplate.client.session.storage.OIDCAuthParameterStorage;
 import io.github.sbeholder32167.oidctemplate.client.tokens.OIDCTokens;
 import io.github.sbeholder32167.oidctemplate.client.tokens.impl.GoogleTokens;
-import io.github.sbeholder32167.oidctemplate.verify.*;
-import io.github.sbeholder32167.oidctemplate.rest.RestfulUtil;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
-import io.github.sbeholder32167.oidctemplate.util.OIDCUtil;
+import io.github.sbeholder32167.oidctemplate.core.exception.JWKSException;
+import io.github.sbeholder32167.oidctemplate.core.exception.NoWasSessionException;
+import io.github.sbeholder32167.oidctemplate.core.verify.RSAJWKSVerifier;
+import io.github.sbeholder32167.oidctemplate.core.verify.TokenVerifier;
+import io.github.sbeholder32167.oidctemplate.core.rest.RestfulUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.OIDCUtil;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -46,7 +49,7 @@ import java.util.UUID;
  * @version 1.0.0
  * @since 2026-08-18
  */
-//-- XML Bean 등록
+//-- set in OIDCCommonConfig.
 public class GoogleProvider extends AbstractOIDCProvider {
     public GoogleProvider(OIDCProviderConfig config, RestfulUtil restfulUtil, OIDCAuthParameterStorage oidcAuthParameterStorage) {
         super(config, restfulUtil, oidcAuthParameterStorage);

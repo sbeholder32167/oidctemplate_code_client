@@ -16,7 +16,7 @@ import io.github.sbeholder32167.oidctemplate.client.tokens.OIDCTokens;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSession;
 import io.github.sbeholder32167.oidctemplate.client.session.registry.OIDCSessionRegistry;
 import io.github.sbeholder32167.oidctemplate.client.session.repository.OIDCSessionRepository;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
 
 import java.util.List;
 import java.util.Map;
@@ -34,7 +34,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * @version 1.0.0
  * @since 2026-07-16
  */
-//-- XML Bean 등록
+//-- set in OIDCCommonConfig.
 public class LocalMapSessionRegistry extends OIDCSessionRegistry {
     //-- Session Duplicate Check Key , SID(IDP Session ID) to check session duplicate.
     private final Map<Object, List<String>> duplicateCheckMap = new ConcurrentHashMap<>();

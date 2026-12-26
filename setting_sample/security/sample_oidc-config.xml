@@ -32,7 +32,7 @@
     <bean id="clientLoginAdapter" class="com.example.legacy.adapter.LegacyLoginAdapterImpl"/>
     <bean id="clientLogoutAdapter" class="com.example.legacy.adapter.LegacyLogoutAdapterImpl"/>
     <bean id="clientAuthConvertAdapter" class="com.example.legacy.adapter.LegacyAuthConvertAdapterImpl"/>
-    <bean id="oidcExceptionHandler" class="com.example.legacy.adapter.LegacyOIDCExceptionHandlerImpl" />
+    <bean id="oidcExceptionHandler" class="com.example.legacy.adapter.LegacyClientOIDCExceptionAdapterImpl" />
     <bean id="clientLegacySessionAdapter" class="com.example.legacy.adapter.LegacySessionAdapterImpl" />
 
     <!-- OIDC Client Config Bean -->
@@ -65,16 +65,4 @@
 
     <!-- load Core Configuration : with Spring security. -->
     <bean class="io.github.sbeholder32167.oidctemplate.client.security.OIDCCoreConfig" />
-
-    <!-- for Egov Security Tag -->
-    <!--
-    <bean id="oidcFilterInjector" class="io.github.sbeholder32167.oidctemplate.egov.OIDCFilterInjector">
-        <constructor-arg index="0" ref="oidcLoginFilter" />
-        <constructor-arg index="1" ref="oidcLogoutFilter" />
-        <constructor-arg index="2" ref="oidcSessionFilter" />
-    </bean>
-    <bean id="oidcProviderInjector" class="io.github.sbeholder32167.oidctemplate.egov.OIDCProviderInjector">
-        <constructor-arg index="0" ref="oidcAuthenticationProvider" />
-    </bean>
-    -->
 </beans>

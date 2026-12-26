@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @version 1.0.0
  * @since 2026-05-30
  */
-//-- XML Bean 등록
+//-- set in OIDCCommonConfig.
 public class LocalMemoryAuthParameterStorage implements OIDCAuthParameterStorage {
     //-- use in authentication code flow only.
     private final Map<String, Map<String, Object>> requestParamMap = new ConcurrentHashMap<>();

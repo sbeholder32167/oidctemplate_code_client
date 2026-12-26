@@ -10,15 +10,15 @@
  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  See the License for the specific language governing permissions and limitations under the License.
  */
-package io.github.sbeholder32167.oidctemplate.verify;
+package io.github.sbeholder32167.oidctemplate.core.verify;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.SignatureVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
-import io.github.sbeholder32167.oidctemplate.client.exception.JWKSException;
-import io.github.sbeholder32167.oidctemplate.rest.RestfulUtil;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.exception.JWKSException;
+import io.github.sbeholder32167.oidctemplate.core.rest.RestfulUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;

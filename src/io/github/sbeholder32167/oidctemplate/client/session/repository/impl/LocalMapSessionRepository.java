@@ -14,7 +14,7 @@ package io.github.sbeholder32167.oidctemplate.client.session.repository.impl;
 
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSession;
 import io.github.sbeholder32167.oidctemplate.client.session.repository.OIDCSessionRepository;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @version 1.0.0
  * @since 2026-07-16
  */
-//-- XML Bean 등록
+//-- set in OIDCCommonConfig.
 public class LocalMapSessionRepository extends OIDCSessionRepository {
     //-- SID (IDP Session ID) , OIDCSession Map.
     private final Map<String, OIDCSession> sessionMap = new ConcurrentHashMap<>();
@@ -65,7 +65,7 @@ public class LocalMapSessionRepository extends OIDCSessionRepository {
             }
             this.sessionMap.remove(sid);
         }else {
-            //-- Interceptor에서 삭제해주도록 처리.
+            //-- OIDC Session Filter에서 삭제해주도록 처리.
             //-- WAS Session까지 모두 삭제하려면 늦은 삭제가 더 안정적.
             sObj.setExpired(true);
             this.sessionMap.put(sid, sObj);

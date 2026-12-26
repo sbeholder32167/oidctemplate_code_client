@@ -10,17 +10,17 @@
  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  See the License for the specific language governing permissions and limitations under the License.
  */
-package io.github.sbeholder32167.oidctemplate.rest.strategy;
-
-import org.springframework.http.client.ClientHttpRequestFactory;
+package io.github.sbeholder32167.oidctemplate.core;
 
 /**
- * RestfulUtil Bean의 동작을 정의하는 Strategy Interface.<br>
+ * OIDC Template 상수 class.
  *
  * @author sbeholder6684
  * @version 1.0.0
- * @since 2026-05-22
+ * @since 2026-07-09
  */
-public interface RestStrategy {
-    ClientHttpRequestFactory getFactory();
+public final class OIDCConstants {
+    private OIDCConstants() {}
+
+    public static final String COOKIE_NAME = "JSESSIONID";
 }

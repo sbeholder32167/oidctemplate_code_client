@@ -10,10 +10,9 @@
  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  See the License for the specific language governing permissions and limitations under the License.
  */
-package io.github.sbeholder32167.oidctemplate.egov;
+package io.github.sbeholder32167.oidctemplate.client.security;
 
-import io.github.sbeholder32167.oidctemplate.client.security.OIDCAuthenticationProvider;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -24,19 +23,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * OIDC Provider Injector. (Egov-Security Tag 대응)<br>
+ * OIDC Provider Injector.<br/>
  *
- * <p>Egov. Framework에 적용 시 egov-security Tag를 사용하여 Spring Security 설정을 적용하고 있을 경우에 사용됨.<br>
- * Bean들이 모두 생성되었을때 , OIDC Authentication Provider를 적용해준다.<br>
- * OIDC Authentication Provider는 Authentication Manager에 삽입된다.<br>
- * Spring Security의 Authentication Manager Bean 이름은 org.springframework.security.authenticationManager이다.<br>
- * egov-security Tag 이용 환경 전용.<br></p>
+ * <p>Spring Security 설정을 적용하고 있을 경우에 사용됨.<br/>
+ * Bean들이 모두 생성되었을때 , OIDC Authentication Provider를 적용해준다.<br/>
+ * OIDC Authentication Provider는 Authentication Manager에 삽입된다.<br/>
+ * Spring Security의 Authentication Manager Bean 이름은 org.springframework.security.authenticationManager이다.<br/>
+ * egov-security Tag 이용 환경 전용이엇으나, 전체 Core Config의 Bean으로 이관.<br/>
+ * 이번 이관으로 인하여 Spring Security XML 설정에 OIDC 관련 설정이 감소하게 되었다.<br/>
+ * </p>
+ *
+ * 2026-12-21 v1.0.1 The class has been moved to security package from egov package.
  *
  * @author sbeholder6684
- * @version 1.0.0
+ * @version 1.0.1
  * @since 2026-07-05
  */
-//-- XML Bean 등록
+//-- set in OIDCCoreConfig.
 public class OIDCProviderInjector implements ApplicationListener<ContextRefreshedEvent> {
     private final OIDCAuthenticationProvider oidcAuthenticationProvider;
     public OIDCProviderInjector(OIDCAuthenticationProvider oidcAuthenticationProvider){

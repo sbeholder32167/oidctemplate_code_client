@@ -19,7 +19,9 @@ import io.github.sbeholder32167.oidctemplate.client.config.provider.impl.GoogleP
 import io.github.sbeholder32167.oidctemplate.client.config.provider.impl.KakaoProviderConfig;
 import io.github.sbeholder32167.oidctemplate.client.config.provider.impl.KeycloakProviderConfig;
 import io.github.sbeholder32167.oidctemplate.client.config.provider.impl.NaverProviderConfig;
-import io.github.sbeholder32167.oidctemplate.client.exception.OIDCException;
+import io.github.sbeholder32167.oidctemplate.client.rotator.WasSessionIdRotator;
+import io.github.sbeholder32167.oidctemplate.client.rotator.impl.DefaultWasSessionIdRotator;
+import io.github.sbeholder32167.oidctemplate.core.exception.OIDCException;
 import io.github.sbeholder32167.oidctemplate.client.provider.AbstractOIDCProvider;
 import io.github.sbeholder32167.oidctemplate.client.provider.OIDCProvider;
 import io.github.sbeholder32167.oidctemplate.client.provider.impl.GoogleProvider;
@@ -38,9 +40,9 @@ import io.github.sbeholder32167.oidctemplate.client.session.repository.OIDCSessi
 import io.github.sbeholder32167.oidctemplate.client.session.repository.impl.LocalMapSessionRepository;
 import io.github.sbeholder32167.oidctemplate.client.session.storage.OIDCAuthParameterStorage;
 import io.github.sbeholder32167.oidctemplate.client.session.storage.impl.LocalMemoryAuthParameterStorage;
-import io.github.sbeholder32167.oidctemplate.rest.RestfulUtil;
-import io.github.sbeholder32167.oidctemplate.rest.strategy.NormalStrategy;
-import io.github.sbeholder32167.oidctemplate.rest.strategy.RestStrategy;
+import io.github.sbeholder32167.oidctemplate.core.rest.RestfulUtil;
+import io.github.sbeholder32167.oidctemplate.core.rest.strategy.NormalStrategy;
+import io.github.sbeholder32167.oidctemplate.core.rest.strategy.RestStrategy;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -91,9 +93,11 @@ public abstract class OIDCCommonConfig {
     //-- OIDC Auto token checker.
     @Bean(name="oidcAutoTokenChecker")
     public OIDCAutoTokenChecker oidcAutoTokenChecker(){
-        //-- check token based refresh token expiration.
+        //-- check token based on IDP Timeout value.
+        //return new IdpTimeoutAutoTokenChecker();
+        //-- check token based on refresh token expiration.
         //return new RefreshTokenAutoTokenChecker();
-        //-- check token based access token expiration.
+        //-- check token based on access token expiration.
         return new AccessTokenAutoTokenChecker();
     }
     //-- OIDC Session Duplicate Policy.
@@ -143,6 +147,15 @@ public abstract class OIDCCommonConfig {
     @Bean(name="restfulUtil")
     public RestfulUtil restfulUtil(){
         return new RestfulUtil(restStrategy());
+    }
+
+    //-- WAS Session ID Rotator.
+    @Bean(name="wasSessionIdRotator")
+    public WasSessionIdRotator wasSessionIdRotator(){
+        //-- for test or dev step.
+        //return new NoOpWasSessionIdRotator();
+        //-- for stage or production.
+        return new DefaultWasSessionIdRotator();
     }
 
     //-- OIDC Logout Filter.

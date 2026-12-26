@@ -15,7 +15,7 @@ package io.github.sbeholder32167.oidctemplate.client.session.duplicatepolicy.imp
 import io.github.sbeholder32167.oidctemplate.client.exception.OIDCSessionDuplicateException;
 import io.github.sbeholder32167.oidctemplate.client.session.duplicatepolicy.OIDCSessionDuplicatePolicy;
 import io.github.sbeholder32167.oidctemplate.client.session.registry.OIDCSessionRegistry;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
 
 /**
  * 오직 한개의 세션만을 허용하고, 이전 세션은 만료시키는 정책 구현 Class.<br>
@@ -29,7 +29,7 @@ import io.github.sbeholder32167.oidctemplate.util.LogUtil;
  * @version 1.0.0
  * @since 2026-07-09
  */
-//-- XML Bean 등록
+//-- set in OIDCCommonConfig.
 public class OneAllowSessionDuplicatePolicy implements OIDCSessionDuplicatePolicy {
     @Override
     public void onDuplicateOIDCSession(Object duplicateCheckKey, OIDCSessionRegistry sessionRegistry) throws OIDCSessionDuplicateException {

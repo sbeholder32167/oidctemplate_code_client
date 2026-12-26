@@ -10,7 +10,7 @@
  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  See the License for the specific language governing permissions and limitations under the License.
  */
-package io.github.sbeholder32167.oidctemplate.util;
+package io.github.sbeholder32167.oidctemplate.core.util;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;

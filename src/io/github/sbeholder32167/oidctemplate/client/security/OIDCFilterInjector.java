@@ -10,15 +10,15 @@
  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  See the License for the specific language governing permissions and limitations under the License.
  */
-package io.github.sbeholder32167.oidctemplate.egov;
+package io.github.sbeholder32167.oidctemplate.client.security;
 
 import io.github.sbeholder32167.oidctemplate.client.OIDCLogoutFilter;
-import io.github.sbeholder32167.oidctemplate.client.security.OIDCLoginFilter;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionFilter;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.security.web.FilterChainProxy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.FilterSecurityInterceptor;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
 import org.springframework.util.ReflectionUtils;
@@ -29,21 +29,25 @@ import java.util.List;
 import javax.servlet.Filter;
 
 /**
- * OIDC Filter Injector.(Egov-Security Tag 대응)<br>
+ * OIDC Filter Injector.<br/>
  *
- * <p>Egov. Framework에 적용 시 egov-security Tag를 사용하여 Spring Security 설정을 적용하고 있을 경우에 사용됨.<br>
- * 각 Bean이 생성될 때 확인하고, Filter를 적용해준다.<br>
- * Login Filter는 UsernamePasswordAuthenticationFilter 위치에 삽입되고,<br>
- * Logout Filter는 LogoutFilter 위치에 삽입된다.<br>
- * egov-security Tag 이용 환경 전용.<br></p>
+ * <p>Spring Security 설정을 적용하고 있을 경우에 사용됨.<br/>
+ * 각 Bean이 생성될 때 확인하고, Filter를 적용해준다.<br/>
+ * OIDC Login Filter는 UsernamePasswordAuthenticationFilter 위치 이전에 삽입되고,<br/>
+ * OIDC Logout Filter는 LogoutFilter 위치 이전에 삽입되며,<br/>
+ * OIDC Session Filter는 LogoutFilter 위치 이후에 삽입된다.<br/>
+ * egov-security Tag 이용 환경 전용이엇으나, 전체 Core Config의 Bean으로 이관.<br/>
+ * 이번 이관으로 인하여 Spring Security XML 설정에 OIDC 관련 설정이 감소하게 되었다.<br/>
+ * </p>
  *
- * v1.1.0 OIDC Session Filter has been added.  2026-12-12<br/>
+ * 2026-12-12 v1.1.0 OIDC Session Filter has been added.<br/>
+ * 2026-12-21 v1.1.1 The class has been moved to security package from egov package.
  *
  * @author sbeholder6684
- * @version 1.1.0
+ * @version 1.1.1
  * @since 2026-07-05
  */
-//-- XML Bean 등록.
+//-- set in OIDCCoreConfig.
 public class OIDCFilterInjector implements BeanPostProcessor {
     private final OIDCLoginFilter oidcLoginFilter;
     private final OIDCLogoutFilter oidcLogoutFilter;
@@ -69,7 +73,8 @@ public class OIDCFilterInjector implements BeanPostProcessor {
                 try {
                     this.insertBefore(filters, this.oidcLoginFilter, UsernamePasswordAuthenticationFilter.class);
                     this.insertBefore(filters, this.oidcLogoutFilter, LogoutFilter.class);
-                    this.insertAfterLogoutFilter(filters, this.oidcSessionFilter);
+                    this.insertBefore(filters, this.oidcSessionFilter, FilterSecurityInterceptor.class);
+                    //this.insertAfterLogoutFilter(filters, this.oidcSessionFilter);
                 } catch (UnsupportedOperationException ex) {
                     this.applyToImmutableChain(chain, filters);
                 }
@@ -81,9 +86,6 @@ public class OIDCFilterInjector implements BeanPostProcessor {
     private boolean insertBefore(List<Filter> filters, Filter target, Class<? extends Filter> anchor) {
         return this.insertAtOffset(filters, target, anchor, 0);
     }
-    private boolean insertAfterLogoutFilter(List<Filter> filters, Filter target) {
-        return this.insertAtOffset(filters, target, LogoutFilter.class, 1);
-    }
     private boolean insertAtOffset(List<Filter> filters, Filter target, Class<? extends Filter> anchor, int offset) {
         if (target == null || filters == null || filters.isEmpty()) {
             return false;
@@ -92,6 +94,7 @@ public class OIDCFilterInjector implements BeanPostProcessor {
         for (int idx = 0; idx < filters.size(); ++idx) {
             Filter current = filters.get(idx);
             if (current == target || target.getClass().isInstance(current)) {
+                //-- already inserted.
                 return false;
             }
             if (anchorIndex == -1 && anchor.isInstance(current)) {
@@ -111,7 +114,8 @@ public class OIDCFilterInjector implements BeanPostProcessor {
         boolean changed = false;
         changed |= this.insertBefore(updated, this.oidcLoginFilter, UsernamePasswordAuthenticationFilter.class);
         changed |= this.insertBefore(updated, this.oidcLogoutFilter, LogoutFilter.class);
-        changed |= this.insertAfterLogoutFilter(updated, this.oidcSessionFilter);
+        changed |= this.insertBefore(updated, this.oidcSessionFilter, FilterSecurityInterceptor.class);
+        //changed |= this.insertAfterLogoutFilter(updated, this.oidcSessionFilter);
         if (!changed) {
             return;
         }

@@ -10,11 +10,11 @@
  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  See the License for the specific language governing permissions and limitations under the License.
  */
-package io.github.sbeholder32167.oidctemplate.rest;
+package io.github.sbeholder32167.oidctemplate.core.rest;
 
-import io.github.sbeholder32167.oidctemplate.rest.strategy.AllAllowStrategy;
-import io.github.sbeholder32167.oidctemplate.rest.strategy.RestStrategy;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.rest.strategy.AllAllowStrategy;
+import io.github.sbeholder32167.oidctemplate.core.rest.strategy.RestStrategy;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
 import org.springframework.http.*;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.util.LinkedMultiValueMap;
@@ -37,7 +37,7 @@ import java.util.Map;
  * @version 1.0.0
  * @since 2026-05-22
  */
-//-- XML Bean 등록
+//-- set in OIDCCommonConfig.
 public class RestfulUtil {
     private final RestTemplate restTemplate;
     public RestfulUtil(){

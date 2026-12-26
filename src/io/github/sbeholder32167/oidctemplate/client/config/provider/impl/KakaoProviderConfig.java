@@ -3,7 +3,7 @@ package io.github.sbeholder32167.oidctemplate.client.config.provider.impl;
 import io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig;
 import io.github.sbeholder32167.oidctemplate.client.config.provider.OIDCProviderConfig;
 import io.github.sbeholder32167.oidctemplate.client.exception.ConfigException;
-import io.github.sbeholder32167.oidctemplate.rest.RestfulUtil;
+import io.github.sbeholder32167.oidctemplate.core.rest.RestfulUtil;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;

@@ -15,7 +15,7 @@ package io.github.sbeholder32167.oidctemplate.client.config.provider;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig;
 import io.github.sbeholder32167.oidctemplate.client.exception.ConfigException;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
 import org.springframework.util.StringUtils;
 
 import javax.annotation.PostConstruct;

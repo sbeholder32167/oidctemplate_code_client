@@ -4,8 +4,8 @@ import com.auth0.jwt.interfaces.Claim;
 import io.github.sbeholder32167.oidctemplate.client.OIDCTokenTransferObject;
 import io.github.sbeholder32167.oidctemplate.client.exception.TokenProcessingException;
 import io.github.sbeholder32167.oidctemplate.client.tokens.OIDCTokens;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
-import io.github.sbeholder32167.oidctemplate.util.OIDCUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.OIDCUtil;
 
 import java.util.Map;
 

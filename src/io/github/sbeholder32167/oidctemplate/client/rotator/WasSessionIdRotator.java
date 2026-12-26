@@ -10,19 +10,25 @@
  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  See the License for the specific language governing permissions and limitations under the License.
  */
-package io.github.sbeholder32167.oidctemplate.client.exception;
+package io.github.sbeholder32167.oidctemplate.client.rotator;
+
+import javax.servlet.http.HttpServletRequest;
 
 /**
- * WAS Session 예외 정의<br>
+ * OIDC 인증 중 WAS Session ID 변경 동작 정의 Interface.<br/>
  *
- * <p>WAS Session을 찾을수 없을 경우의 예외 정의.</p>
+ * <p>OIDC 인증 중 WAS Session ID 변경 동작을 정의하는 Interface.<br/>
+ * 세션 고정 공격에 대응하기 위해 OIDCLoginFilter에서 사용<br/></p>
  *
  * @author sbeholder6684
  * @version 1.0.0
- * @since 2026-10-10
+ * @since 2026-12-26
  */
-public class NoWasSessionException extends OIDCException {
-    public NoWasSessionException(String message) {
-        super(OIDCException.Category.COMMON, message);
-    }
+public interface WasSessionIdRotator {
+    /**
+     * WAS Session ID를 변경.
+     * @param request Http Servlet Request.
+     * @return 새로운 WAS Session ID.
+     */
+    String changeWasSessionId(HttpServletRequest request);
 }

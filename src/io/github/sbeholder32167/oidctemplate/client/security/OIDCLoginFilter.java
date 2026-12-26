@@ -14,12 +14,12 @@ package io.github.sbeholder32167.oidctemplate.client.security;
 
 import io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig;
 import io.github.sbeholder32167.oidctemplate.client.exception.AuthenticationCodeFlowException;
-import io.github.sbeholder32167.oidctemplate.client.exception.NoWasSessionException;
+import io.github.sbeholder32167.oidctemplate.client.rotator.WasSessionIdRotator;
+import io.github.sbeholder32167.oidctemplate.client.rotator.impl.DefaultWasSessionIdRotator;
 import io.github.sbeholder32167.oidctemplate.client.OIDCDataTransferObject;
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientOIDCExceptionAdapter;
 import io.github.sbeholder32167.oidctemplate.client.provider.OIDCProvider;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
-import io.github.sbeholder32167.oidctemplate.util.OIDCUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.AbstractAuthenticationProcessingFilter;
@@ -38,14 +38,15 @@ import java.io.IOException;
  * Authentication Manager의 {@link OIDCAuthenticationProvider}에서 후속 Logic이 진행된다.<br>
  * Bean으로 등록하여 사용<br></p>
  *
- * v1.1.0 Client Config 적용  2026-12-09<br/>
+ * 2026-12-09 v1.1.0 Client Config 적용<br/>
+ * 2026-12-26 v1.2.0 WAS Session ID 변경 기능 적용.<br/>
  *
  * @author sbeholder6684
- * @version 1.1.0
+ * @version 1.2.0
  * @since 2026-07-12
  * @see OIDCAuthenticationProvider
  */
-//-- XML Bean 등록
+//-- set in OIDCCoreConfig.
 public class OIDCLoginFilter extends AbstractAuthenticationProcessingFilter{
     private final String entryUri;
     private final String redirectUri;
@@ -67,8 +68,17 @@ public class OIDCLoginFilter extends AbstractAuthenticationProcessingFilter{
         this.exceptionHandler = exceptionHandler;
     }
 
+    private WasSessionIdRotator wasSessionIdRotator = new DefaultWasSessionIdRotator();
+    public void setWasSessionIdRotator(WasSessionIdRotator wasSessionIdRotator){
+        this.wasSessionIdRotator = wasSessionIdRotator;
+    }
+
     @Override
     public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse response) throws AuthenticationException, IOException {
+        //-- ensure Was Session.
+        if(request.getSession(false) == null){
+            request.getSession(true);
+        }
         final String requestURI = request.getRequestURI();
         if (requestURI.contains(this.entryUri)) {
             //-- Entry Logic
@@ -93,15 +103,9 @@ public class OIDCLoginFilter extends AbstractAuthenticationProcessingFilter{
                 }
                 return null;
             }
-            //-- Session refresh section.(if required)
+            //-- Session refresh section.
             //-- set Servlet request Session ID after refresh.
-            String sessionId;
-            try {
-                sessionId = OIDCUtil.extractSessionId(request);
-            } catch (NoWasSessionException ne) {
-                LogUtil.error(ne.getLocalizedMessage(), this);
-                return null;
-            }
+            String sessionId = this.wasSessionIdRotator.changeWasSessionId(request);
             dto.setSessionId(sessionId);
             //-- go to OIDC Authentication Provider by OIDCAuthentication Object.
             OIDCAuthenticationToken authRequest = new OIDCAuthenticationToken(dto.getCode(), dto);

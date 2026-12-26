@@ -12,13 +12,13 @@
  */
 package io.github.sbeholder32167.oidctemplate.client.nonsecurity;
 
-import io.github.sbeholder32167.oidctemplate.OIDCConstants;
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLoginAdapter;
 import io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSession;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionManager;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
-import io.github.sbeholder32167.oidctemplate.util.OIDCUtil;
+import io.github.sbeholder32167.oidctemplate.core.exception.NoWasSessionException;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.OIDCUtil;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -32,13 +32,14 @@ import java.io.IOException;
  * Bean으로 등록되어 사용된다.<br>
  * 필요시 상속 후 재정의하여 사용할 것.</p>
  *
- * v1.1.0 Client Config 적용  2026-12-09<br/>
+ * 2026-12-09 v1.1.0 Client Config 적용 <br/>
+ * 2026-12-26 v1.1.1 WAS Session ID 변경에 따른 오류 수정.<br/>
  *
  * @author sbeholder6684
- * @version 1.1.0
+ * @version 1.1.1
  * @since 2026-05-23
  */
-//-- XML에서 Bean으로 등록
+//-- set in OIDCCoreConfig.
 public class OIDCAuthSuccessHandler {
     private final OIDCSessionManager oidcSessionManager;
     private final OIDCClientConfig oidcClientConfig;
@@ -64,9 +65,17 @@ public class OIDCAuthSuccessHandler {
      */
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                                         Object legacySessionObj) throws IOException {
-        //-- Business Logic을 위한 확장 인터페이스
         if (this.clientLoginAdapter != null) {
-            String sessionId = OIDCUtil.getCookieValue(request, OIDCConstants.COOKIE_NAME);
+            String sessionId;
+            try{
+                //-- Never use Cookie value in this step because WAS Session ID already has been changed.
+                //-- The new WAS Session ID is not applied to cookie yet.
+                sessionId = OIDCUtil.extractSessionId(request);
+            }catch(NoWasSessionException nwse){
+                LogUtil.error("OIDC Session is null:" + nwse.getMessage(), this);
+                response.sendRedirect(request.getContextPath() + this.oidcClientConfig.getAuthFailureUri());
+                return;
+            }
             OIDCSession oidcSession = this.oidcSessionManager.getSessionBySessionID(sessionId);
             if (oidcSession != null){
                 this.clientLoginAdapter.doJobPostLogin(request, response, oidcSession.getTokens(), legacySessionObj);

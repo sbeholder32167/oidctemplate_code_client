@@ -12,7 +12,8 @@
  */
 package io.github.sbeholder32167.oidctemplate.client.nonsecurity.template;
 
-import io.github.sbeholder32167.oidctemplate.OIDCConstants;
+import io.github.sbeholder32167.oidctemplate.client.rotator.WasSessionIdRotator;
+import io.github.sbeholder32167.oidctemplate.core.OIDCConstants;
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientLogoutAdapter;
 import io.github.sbeholder32167.oidctemplate.client.adapter.ClientAuthConvertAdapter;
 import io.github.sbeholder32167.oidctemplate.client.exception.*;
@@ -25,12 +26,12 @@ import io.github.sbeholder32167.oidctemplate.client.tokens.OIDCTokens;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSession;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionManager;
 import io.github.sbeholder32167.oidctemplate.client.OIDCEndpointsInterface;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
-import io.github.sbeholder32167.oidctemplate.util.OIDCUtil;
+import io.github.sbeholder32167.oidctemplate.core.exception.OIDCException;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.OIDCUtil;
 import io.github.sbeholder32167.oidctemplate.client.provider.OIDCProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -59,24 +60,30 @@ public class OIDCController implements OIDCEndpointsInterface {
     private static final Logger log = LoggerFactory.getLogger(OIDCController.class);
     private static final String REDIRECT_URI = "/oidc_template_ns/oidc_code.do";
 
-    @Resource(name="OIDCProviderConfig")
+    @Resource(name="oidcProviderConfig")
     private OIDCProviderConfig oidcProviderConfig;
-    @Autowired
+    @Resource(name="oidcAuthSuccessHandler")
     private OIDCAuthSuccessHandler successHandler;
-    @Autowired
+    @Resource(name="oidcAuthFailureHandler")
     private OIDCAuthFailureHandler failureHandler;
-    @Autowired
+    @Resource(name="clientLogoutAdapter")
     private ClientLogoutAdapter logoutAdapter;
-    @Autowired
+    @Resource(name="clientAuthConvertAdapter")
     private ClientAuthConvertAdapter authConvertAdapter;
-    @Autowired
+    @Resource(name="oidcProvider")
     private OIDCProvider provider;
-    @Autowired
+    @Resource(name="oidcSessionManager")
     private OIDCSessionManager sessionManager;
+    @Resource(name="wasSessionIdRotator")
+    private WasSessionIdRotator wasSessionIdRotator;
 
     @Override
-    @RequestMapping(path="/oidc_template_ns/oidc.do",method = RequestMethod.GET)
+    @RequestMapping(path="/oidc_template_ns/oidc.do", method=RequestMethod.GET)
     public void redirectOIDCAuthentication(HttpServletRequest request, HttpServletResponse response) throws IOException{
+        //-- ensure Was Session.
+        if(request.getSession(false) == null){
+            request.getSession(true);
+        }
         try {
             this.provider.redirectIDPAuthPage(request, response, REDIRECT_URI);
         }catch(AuthenticationCodeFlowException acfe){
@@ -155,7 +162,7 @@ public class OIDCController implements OIDCEndpointsInterface {
         OIDCTokens oidcTokens;
         try {
             //-- OIDC Session register.
-            String sessionId = OIDCUtil.extractSessionId(request);
+            String sessionId = this.wasSessionIdRotator.changeWasSessionId(request);
             oidcTokens = this.provider.generateTokens(tto);
             this.sessionManager.registerOIDCSession(oidcTokens.getSid(), sessionId, oidcTokens);
         } catch (OIDCException e) {

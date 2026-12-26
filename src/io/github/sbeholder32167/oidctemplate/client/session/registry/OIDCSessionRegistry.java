@@ -16,7 +16,7 @@ import io.github.sbeholder32167.oidctemplate.client.exception.OIDCSessionTimeout
 import io.github.sbeholder32167.oidctemplate.client.tokens.OIDCTokens;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSession;
 import io.github.sbeholder32167.oidctemplate.client.session.repository.OIDCSessionRepository;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
 
 /**
  * OIDC Session Registry 추상 Class.<br>

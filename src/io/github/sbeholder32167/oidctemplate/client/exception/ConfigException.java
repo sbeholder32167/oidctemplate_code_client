@@ -12,6 +12,8 @@
  */
 package io.github.sbeholder32167.oidctemplate.client.exception;
 
+import io.github.sbeholder32167.oidctemplate.core.exception.OIDCException;
+
 /**
  * 설정 동작 중 예외 정의<br>
  *

@@ -16,10 +16,10 @@ import io.github.sbeholder32167.oidctemplate.client.config.provider.OIDCProvider
 import io.github.sbeholder32167.oidctemplate.client.exception.TokenProcessingException;
 import io.github.sbeholder32167.oidctemplate.client.exception.TokenVerifyException;
 import io.github.sbeholder32167.oidctemplate.client.tokens.OIDCTokens;
-import io.github.sbeholder32167.oidctemplate.rest.RestfulUtil;
+import io.github.sbeholder32167.oidctemplate.core.rest.RestfulUtil;
 import io.github.sbeholder32167.oidctemplate.client.session.storage.OIDCAuthParameterStorage;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
-import io.github.sbeholder32167.oidctemplate.util.OIDCUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.OIDCUtil;
 import org.springframework.http.HttpMethod;
 
 /**

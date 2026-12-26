@@ -12,6 +12,8 @@
  */
 package io.github.sbeholder32167.oidctemplate.client.exception;
 
+import io.github.sbeholder32167.oidctemplate.core.exception.OIDCException;
+
 /**
  * 인증 Code Flow 중 예외 정의<br>
  *

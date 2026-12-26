@@ -10,7 +10,7 @@
  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  See the License for the specific language governing permissions and limitations under the License.
  */
-package io.github.sbeholder32167.oidctemplate.rest.strategy;
+package io.github.sbeholder32167.oidctemplate.core.rest.strategy;
 
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -22,7 +22,8 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
  * @version 1.0.0
  * @since 2026-05-22
  */
-public class NormalStrategy implements RestStrategy{
+//-- set in OIDCCommonConfig.
+public class NormalStrategy implements RestStrategy {
     protected int connTimeoutMillSec = 5000;
     protected int readTimeoutMillSec = 5000;
 

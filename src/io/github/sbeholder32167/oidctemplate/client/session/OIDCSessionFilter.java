@@ -12,12 +12,12 @@
  */
 package io.github.sbeholder32167.oidctemplate.client.session;
 
-import io.github.sbeholder32167.oidctemplate.OIDCConstants;
+import io.github.sbeholder32167.oidctemplate.core.OIDCConstants;
 import io.github.sbeholder32167.oidctemplate.client.config.client.OIDCClientConfig;
 import io.github.sbeholder32167.oidctemplate.client.exception.OIDCSessionTimeoutException;
 import io.github.sbeholder32167.oidctemplate.client.session.storage.OIDCAuthParameterStorage;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
-import io.github.sbeholder32167.oidctemplate.util.OIDCUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.OIDCUtil;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.util.PathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -47,7 +47,7 @@ import java.util.Set;
  * @version 1.0.1
  * @since 2026-12-09
  */
-//-- XML Bean 등록.
+//-- set in OIDCCommonConfig.
 public class OIDCSessionFilter extends OncePerRequestFilter {
     private final PathMatcher pathMatcher = new AntPathMatcher();
     private final OIDCSessionManager oidcSessionManager;

@@ -10,32 +10,19 @@
  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  See the License for the specific language governing permissions and limitations under the License.
  */
-package io.github.sbeholder32167.oidctemplate.client.exception;
+package io.github.sbeholder32167.oidctemplate.core.exception;
 
 /**
- * JWKS 검증 관련 예외 Class.<br>
+ * WAS Session 예외 정의<br>
+ *
+ * <p>WAS Session을 찾을수 없을 경우의 예외 정의.</p>
  *
  * @author sbeholder6684
  * @version 1.0.0
- * @since 2026-05-26
+ * @since 2026-10-10
  */
-public class JWKSException extends OIDCException {
-    public final JWKSException.Step step;
-    public JWKSException(JWKSException.Step step, String message) {
-        super(OIDCException.Category.JWKS,message);
-        this.step = step;
-    }
-    public enum Step{
-        DECODE_JWT,
-        NULL_ALG,
-        NO_ALG,
-        NULL_JWKS_RESPONSE,
-        FAILED_JWKS_RESPONSE,
-        NO_KEYS,
-        NO_CERTS,
-        GEN_CERTS_ERR,
-        EXT_CERTS_ERR,
-        NOT_SUPPORTED_ALG,
-        INVALID_SIG
+public class NoWasSessionException extends OIDCException {
+    public NoWasSessionException(String message) {
+        super(OIDCException.Category.COMMON, message);
     }
 }

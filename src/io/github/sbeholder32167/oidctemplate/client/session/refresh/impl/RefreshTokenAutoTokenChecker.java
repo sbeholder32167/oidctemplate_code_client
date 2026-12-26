@@ -14,7 +14,7 @@ package io.github.sbeholder32167.oidctemplate.client.session.refresh.impl;
 
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSession;
 import io.github.sbeholder32167.oidctemplate.client.session.refresh.OIDCAutoTokenChecker;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
 
 /**
  * Refresh Token 만료 시각 기준 갱신 정책 구현체 Class.<br>
@@ -26,7 +26,7 @@ import io.github.sbeholder32167.oidctemplate.util.LogUtil;
  * @version 1.0.0
  * @since 2026-07-09
  */
-//-- XML Bean 등록
+//-- set in OIDCCommonConfig.
 public class RefreshTokenAutoTokenChecker implements OIDCAutoTokenChecker {
     @Override
     public boolean needToRefreshTokens(OIDCSession oidcSession, int idpTimeoutSec, int skewSec) {

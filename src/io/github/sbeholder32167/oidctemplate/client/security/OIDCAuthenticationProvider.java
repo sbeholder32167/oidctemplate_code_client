@@ -19,7 +19,7 @@ import io.github.sbeholder32167.oidctemplate.client.OIDCTokenTransferObject;
 import io.github.sbeholder32167.oidctemplate.client.provider.OIDCProvider;
 import io.github.sbeholder32167.oidctemplate.client.tokens.OIDCTokens;
 import io.github.sbeholder32167.oidctemplate.client.session.OIDCSessionManager;
-import io.github.sbeholder32167.oidctemplate.util.LogUtil;
+import io.github.sbeholder32167.oidctemplate.core.util.LogUtil;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -41,6 +41,7 @@ import org.springframework.security.web.authentication.session.SessionAuthentica
  * @since 2026-06-28
  * @see ClientAuthConvertAdapter
  */
+//-- set in OIDCCoreConfig.
 public class OIDCAuthenticationProvider implements AuthenticationProvider {
     //-- OIDC Provider
     private final OIDCProvider oidcProvider;
